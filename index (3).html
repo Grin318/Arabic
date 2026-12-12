@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f766e">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='100' fill='%230f766e'/><text x='256' y='320' font-size='260' text-anchor='middle' fill='white' font-family='serif'>ق</text></svg>">
+    <title>Коранический Арабский — Про</title>
+    <style>
+        :root {
+            --primary: #0f766e;
+            --primary-dark: #115e59;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            padding-bottom: 80px;
+        }
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        header h1 { font-size: 1.1rem; font-weight: 700; }
+        .gear-btn {
+            background: rgba(255,255,255,0.18);
+            border: none;
+            color: white;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .container { max-width: 720px; margin: 0 auto; padding: 14px; }
+        .tabs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            margin-bottom: 14px;
+            background: var(--card);
+            padding: 6px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+        .tab-btn {
+            padding: 9px 4px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+        .tab-btn.active { background: var(--primary); color: white; }
+        .section { display: none; }
+        .section.active { display: block; }
+
+        .arabic {
+            font-family: "Traditional Arabic", "Scheherazade", "Amiri", serif;
+            direction: rtl;
+            font-size: 2.6rem;
+            line-height: 1.8;
+            font-weight: 700;
+        }
+        .arabic-phrase {
+            font-family: "Traditional Arabic", "Scheherazade", "Amiri", serif;
+            direction: rtl;
+            font-size: 2.25rem;
+            line-height: 1.95;
+            font-weight: 700;
+        }
+        .arabic-inline {
+            font-family: "Traditional Arabic", "Scheherazade", "Amiri", serif;
+            direction: rtl;
+            font-size: 1.65rem;
+            font-weight: 700;
+        }
+
+        .search-row { display: flex; gap: 8px; margin-bottom: 12px; }
+        .search-input {
+            flex: 1;
+            padding: 12px 14px;
+            font-size: 1rem;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            background: var(--card);
+            outline: none;
+        }
+        .search-input:focus { border-color: var(--primary); }
+        .add-word-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0 14px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .word-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        .word-trans { font-size: 1rem; font-weight: 600; }
+        .word-translit { font-size: 0.85rem; color: var(--primary); font-style: italic; }
+        .word-cat {
+            display: inline-block;
+            font-size: 0.72rem;
+            background: #f1f5f9;
+            color: var(--text-muted);
+            padding: 2px 7px;
+            border-radius: 6px;
+            margin-top: 3px;
+        }
+
+        .split-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+        .pane-top {
+            background: #f0fdfa;
+            border: 1px solid #ccfbf1;
+            border-radius: 12px;
+            padding: 18px 12px;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+        .answer-input {
+            width: 100%;
+            padding: 12px;
+            font-size: 1rem;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            outline: none;
+            font-family: inherit;
+            margin-bottom: 10px;
+        }
+        .answer-input:focus { border-color: var(--primary); }
+        .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .btn {
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-secondary { background: #e2e8f0; color: var(--text); }
+        .btn-net { background: #0284c7; color: white; margin-top: 8px; }
+
+        .feedback {
+            margin-top: 12px;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            display: none;
+        }
+        .feedback.show { display: block; }
+        .feedback.ok { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+        .feedback.warn { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+        .feedback.hint { background: #fef9c3; color: #854d0e; border: 1px solid #fef08a; }
+
+        .punct-note {
+            margin-top: 8px;
+            padding: 8px 10px;
+            background: rgba(255,255,255,0.7);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: #14532d;
+        }
+        .breakdown-box {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed rgba(0,0,0,0.15);
+            color: var(--text);
+        }
+        .breakdown-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255,255,255,0.8);
+            padding: 6px 10px;
+            border-radius: 8px;
+            margin-top: 6px;
+            gap: 8px;
+        }
+        .sura-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+        .sura-title { font-weight: 700; color: var(--primary-dark); margin-bottom: 8px; font-size: 1.05rem; }
+        .sura-ru { color: var(--text-muted); font-size: 0.92rem; margin-top: 8px; border-top: 1px solid var(--border); padding-top: 8px; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .modal.open { display: flex; }
+        .modal-card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 20px;
+            width: 100%;
+            max-width: 440px;
+        }
+        .modal-card h3 { margin-bottom: 12px; }
+        .stats-bar { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--text-muted); margin-bottom: 8px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>📖 Коранический Арабский</h1>
+    <button class="gear-btn" onclick="openModal('aiModal')">⚙️ ИИ-учитель</button>
+</header>
+
+<div class="container">
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('dict', this)">📚 Словарь</button>
+        <button class="tab-btn" onclick="switchTab('warmup', this)">🧠 Слова</button>
+        <button class="tab-btn" onclick="switchTab('practice', this)">✍️ Фразы</button>
+        <button class="tab-btn" onclick="switchTab('suras', this)">🕌 Суры</button>
+    </div>
+
+    <!-- 1. СЛОВАРЬ -->
+    <div id="dict" class="section active">
+        <div class="search-row">
+            <input type="text" id="searchInput" class="search-input" placeholder="🔍 Поиск слова..." oninput="filterWords()">
+            <button class="add-word-btn" onclick="openModal('addModal')">+ Слово</button>
+        </div>
+        <div id="wordList"></div>
+    </div>
+
+    <!-- 2. РАЗМИНКА ПО ОДНОМУ СЛОВУ -->
+    <div id="warmup" class="section">
+        <div class="stats-bar">
+            <span>Одиночные карточки</span>
+            <span>Повторено: <b id="warmupCount">0</b></span>
+        </div>
+        <div class="split-box">
+            <div class="pane-top">
+                <div style="font-size:0.8rem; color:var(--primary);">Переведите слово:</div>
+                <div id="warmupArabic" class="arabic">اَللَّهُ</div>
+            </div>
+            <input type="text" id="warmupInput" class="answer-input" placeholder="Ваш перевод..." onkeydown="if(event.key==='Enter') checkWarmup()">
+            <div class="btn-row">
+                <button class="btn btn-primary" onclick="checkWarmup()">Проверить</button>
+                <button class="btn btn-secondary" onclick="nextWarmup()">Дальше ➡️</button>
+            </div>
+            <div id="warmupFeedback" class="feedback"></div>
+        </div>
+    </div>
+
+    <!-- 3. ГЕНЕРАТОР БЕСКОНЕЧНЫХ ФРАЗ + СЕТЬ -->
+    <div id="practice" class="section">
+        <div class="stats-bar">
+            <span id="practiceModeLabel">Режим: Бесконечный генератор</span>
+            <span>Решено: <b id="practiceCount">0</b></span>
+        </div>
+        <div class="split-box">
+            <div class="pane-top">
+                <div style="font-size:0.8rem; color:var(--primary);">Переведите предложение:</div>
+                <div id="practiceArabic" class="arabic-phrase">إِنَّ الصَّبْرَ خَيْرٌ</div>
+            </div>
+            <textarea id="practiceInput" rows="2" class="answer-input" placeholder="Напишите перевод..."></textarea>
+            <div class="btn-row">
+                <button class="btn btn-primary" onclick="checkPractice()">Проверить</button>
+                <button class="btn btn-secondary" onclick="generateSentence()">Новая фраза 🎲</button>
+            </div>
+            <button class="btn btn-net" onclick="fetchQuranAyah()">🌐 Загрузить случайный аят из сети (Quran.com)</button>
+            <div id="practiceFeedback" class="feedback"></div>
+        </div>
+    </div>
+
+    <!-- 4. БИБЛИОТЕКА СУР -->
+    <div id="suras" class="section">
+        <div id="suraList"></div>
+    </div>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО: ДОБАВИТЬ СЛОВО -->
+<div id="addModal" class="modal">
+    <div class="modal-card">
+        <h3>➕ Добавить слово в словарь</h3>
+        <input type="text" id="newAr" class="answer-input" placeholder="Арабское слово (напр: صَبْرٌ)" style="direction:rtl; font-size:1.3rem;">
+        <input type="text" id="newTr" class="answer-input" placeholder="Транскрипция (напр: сабрун)">
+        <input type="text" id="newRu" class="answer-input" placeholder="Перевод (напр: терпение)">
+        <div class="btn-row">
+            <button class="btn btn-primary" onclick="saveNewWord()">Сохранить</button>
+            <button class="btn btn-secondary" onclick="closeModal('addModal')">Отмена</button>
+        </div>
+    </div>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО: НАСТРОЙКИ GEMINI API -->
+<div id="aiModal" class="modal">
+    <div class="modal-card">
+        <h3>⚙️ Подключить ИИ-учителя (Gemini)</h3>
+        <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:10px;">
+            Если вставить бесплатный API-ключ из <b>Google AI Studio</b>, тренажер будет проверять ваши ответы как живой преподаватель и объяснять нюансы. Без ключа работает встроенный умный алгоритм.
+        </p>
+        <input type="password" id="apiKeyInput" class="answer-input" placeholder="Вставьте Gemini API Key (AIzaSy...)">
+        <div class="btn-row">
+            <button class="btn btn-primary" onclick="saveApiKey()">Сохранить ключ</button>
+            <button class="btn btn-secondary" onclick="closeModal('aiModal')">Закрыть</button>
+        </div>
+    </div>
+</div>
+
+<script>
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+
+const baseVocabulary = [
+    { ar: "اَللَّهُ", tr: "Алла́ху", ru: "Аллах", keys: ["аллах"], cat: "Религия" },
+    { ar: "رَبٌّ", tr: "Раббун", ru: "Господь, Воспитатель", keys: ["господ", "воспитател"], cat: "Религия" },
+    { ar: "إِلَٰهٌ", tr: "иля́хун", ru: "Бог, Божество", keys: ["бог", "божеств"], cat: "Религия" },
+    { ar: "مَلِكٌ", tr: "маликун", ru: "Царь, Владыка", keys: ["цар", "владык"], cat: "Религия" },
+    { ar: "مَالِكٌ", tr: "ма́ликун", ru: "Властелин", keys: ["властелин", "обладател"], cat: "Религия" },
+    { ar: "دِينٌ", tr: "ди́нун", ru: "религия, вера; воздаяние", keys: ["религ", "вер", "воздаян", "суд"], cat: "Религия" },
+    { ar: "اَلْإِسْلَامُ", tr: "аль-Исля́му", ru: "Ислам", keys: ["ислам"], cat: "Религия" },
+    { ar: "اَلْقُرْآنُ", tr: "аль-Кур’а́ну", ru: "Коран", keys: ["коран"], cat: "Религия" },
+    { ar: "كِتَابٌ", tr: "кита́бун", ru: "книга, Писание", keys: ["книг", "писан"], cat: "Религия" },
+    { ar: "كُتُبٌ", tr: "кутубун", ru: "книги, Писания", keys: ["книг", "писан"], cat: "Религия" },
+    { ar: "رَسُولٌ", tr: "расу́люн", ru: "посланник", keys: ["посланник"], cat: "Религия" },
+    { ar: "رُسُلٌ", tr: "русулюн", ru: "посланники", keys: ["посланник"], cat: "Религия" },
+    { ar: "نَبِيٌّ", tr: "набиййун", ru: "пророк", keys: ["пророк"], cat: "Религия" },
+    { ar: "اِسْمٌ", tr: "исмун", ru: "имя", keys: ["им"], cat: "Религия" },
+    { ar: "اَلْحَمْدُ", tr: "аль-хамду", ru: "хвала, благодарность", keys: ["хвал", "благодарн"], cat: "Религия" },
+    { ar: "صَلَاةٌ", tr: "саля́тун", ru: "молитва, намаз", keys: ["молитв", "намаз"], cat: "Религия" },
+    { ar: "الْبَيْتُ", tr: "аль-Байту", ru: "Дом (Кааба)", keys: ["дом", "кааб"], cat: "Религия" },
+    { ar: "مُلْكٌ", tr: "мулькун", ru: "власть, владение", keys: ["власт", "владен"], cat: "Религия" },
+    { ar: "كُرْسِيٌّ", tr: "курсиййун", ru: "Престол, Трон", keys: ["престол", "трон"], cat: "Религия" },
+    { ar: "حَبْلٌ", tr: "хаблюн", ru: "веревка, вервь", keys: ["веревк", "верв"], cat: "Религия" },
+    { ar: "إِذْنٌ", tr: "изнун", ru: "дозволение", keys: ["дозволен"], cat: "Религия" },
+    { ar: "عَالَمِينَ", tr: "‘а́лями́на", ru: "миры", keys: ["мир"], cat: "Мир и люди" },
+    { ar: "السَّمَاوَاتُ", tr: "ас-сама́ва́ту", ru: "небеса", keys: ["небес", "неб"], cat: "Мир и люди" },
+    { ar: "أَرْضٌ", tr: "ардун", ru: "земля", keys: ["земл"], cat: "Мир и люди" },
+    { ar: "الْفَلَقُ", tr: "аль-фаляку", ru: "рассвет", keys: ["рассвет"], cat: "Мир и люди" },
+    { ar: "جَنَّةٌ", tr: "джаннатун", ru: "Рай, райский сад", keys: ["ра", "сад"], cat: "Мир и люди" },
+    { ar: "النَّارُ", tr: "ан-на́ру", ru: "Огонь, Ад", keys: ["огон", "ад"], cat: "Мир и люди" },
+    { ar: "نُورٌ", tr: "ну́рун", ru: "свет", keys: ["свет"], cat: "Мир и люди" },
+    { ar: "حَقٌّ", tr: "хаккун", ru: "истина", keys: ["истин", "правд"], cat: "Мир и люди" },
+    { ar: "خَيْرٌ", tr: "хайрун", ru: "добро, благо, лучше", keys: ["добр", "благ", "лучш"], cat: "Мир и люди" },
+    { ar: "شَرٌّ", tr: "шаррун", ru: "зло", keys: ["зл"], cat: "Мир и люди" },
+    { ar: "عِلْمٌ", tr: "‘ильмун", ru: "знание", keys: ["знан"], cat: "Мир и люди" },
+    { ar: "قَلْبٌ", tr: "кальбун", ru: "сердце", keys: ["сердц"], cat: "Мир и люди" },
+    { ar: "صُدُورٌ", tr: "суду́рун", ru: "груди, души", keys: ["груд", "душ", "сердц"], cat: "Мир и люди" },
+    { ar: "نَفْسٌ", tr: "нафсун", ru: "душа", keys: ["душ"], cat: "Мир и люди" },
+    { ar: "الْمَوْتُ", tr: "аль-мауту", ru: "смерть", keys: ["смерт"], cat: "Мир и люди" },
+    { ar: "عَبْدٌ", tr: "‘абдун", ru: "раб (Божий)", keys: ["раб"], cat: "Мир и люди" },
+    { ar: "إِنْسَانٌ", tr: "инса́нун", ru: "человек", keys: ["человек"], cat: "Мир и люди" },
+    { ar: "النَّاسُ", tr: "ан-на́су", ru: "люди, человечество", keys: ["люд", "человечеств"], cat: "Мир и люди" },
+    { ar: "الْمَرْأَةُ", tr: "аль-мар’ату", ru: "женщина, жена", keys: ["женщин", "жен"], cat: "Мир и люди" },
+    { ar: "مُؤْمِنٌ", tr: "му’минун", ru: "верующий", keys: ["верующ"], cat: "Мир и люди" },
+    { ar: "مُؤْمِنَةٌ", tr: "му’минатун", ru: "верующая", keys: ["верующ"], cat: "Мир и люди" },
+    { ar: "كَافِرُونَ", tr: "ка́фиру́на", ru: "неверующие", keys: ["неверующ"], cat: "Мир и люди" },
+    { ar: "يَتِيمٌ", tr: "йати́мун", ru: "сирота", keys: ["сирот"], cat: "Мир и люди" },
+    { ar: "مِسْكِينٌ", tr: "миски́нун", ru: "бедняк", keys: ["бедняк", "неимущ"], cat: "Мир и люди" },
+    { ar: "حَاسِدٌ", tr: "ха́сидун", ru: "завистник", keys: ["завистник"], cat: "Мир и люди" },
+    { ar: "صِرَاطٌ", tr: "сира́тун", ru: "путь, дорога", keys: ["пут", "дорог"], cat: "Мир и люди" },
+    { ar: "الصَّبْرُ", tr: "ас-сабру", ru: "терпение", keys: ["терпен"], cat: "Мир и люди" },
+    { ar: "خُسْرٌ", tr: "хусрун", ru: "убыток", keys: ["убыток", "потер"], cat: "Мир и люди" },
+    { ar: "نَصْرٌ", tr: "насрун", ru: "помощь, победа", keys: ["помощ", "побед"], cat: "Мир и люди" },
+    { ar: "مَالٌ", tr: "ма́люн", ru: "богатство", keys: ["богатств", "имуществ"], cat: "Мир и люди" },
+    { ar: "طَعَامٌ", tr: "та‘а́мун", ru: "еда, пища", keys: ["ед", "пищ"], cat: "Мир и люди" },
+    { ar: "جُوعٌ", tr: "джу́‘ун", ru: "голод", keys: ["голод"], cat: "Мир и люди" },
+    { ar: "خَوْفٌ", tr: "хауфун", ru: "страх", keys: ["страх"], cat: "Мир и люди" },
+    { ar: "الْغَيْبُ", tr: "аль-гайбу", ru: "сокровенное", keys: ["сокровен", "невидим"], cat: "Мир и люди" },
+    { ar: "الشَّهَادَةُ", tr: "аш-шаха́дату", ru: "явное", keys: ["явн", "видим"], cat: "Мир и люди" },
+    { ar: "الرَّحْمَٰنُ", tr: "ар-Рахма́ну", ru: "Милостивый", keys: ["милостив"], cat: "Имена Аллаха" },
+    { ar: "الرَّحِيمُ", tr: "ар-Рахи́му", ru: "Милосердный", keys: ["милосердн"], cat: "Имена Аллаха" },
+    { ar: "الصَّمَدُ", tr: "ас-Самаду", ru: "Самодостаточный", keys: ["самодостаточн"], cat: "Имена Аллаха" },
+    { ar: "الْحَيُّ", tr: "аль-Хаййу", ru: "Живой", keys: ["жив"], cat: "Имена Аллаха" },
+    { ar: "الْقَيُّومُ", tr: "аль-Каййу́му", ru: "Вседержитель, Сущий", keys: ["вседержител", "сущ"], cat: "Имена Аллаха" },
+    { ar: "الْعَلِيُّ", tr: "аль-‘Алиййу", ru: "Возвышенный", keys: ["возвышен", "высок"], cat: "Имена Аллаха" },
+    { ar: "الْعَظِيمُ", tr: "аль-‘Азы́му", ru: "Великий", keys: ["велик"], cat: "Имена Аллаха" },
+    { ar: "غَفُورٌ", tr: "гафу́рун", ru: "Прощающий", keys: ["прощающ"], cat: "Имена Аллаха" },
+    { ar: "عَلِيمٌ", tr: "‘али́мун", ru: "Всезнающий", keys: ["всезнающ", "знающ"], cat: "Имена Аллаха" },
+    { ar: "حَكِيمٌ", tr: "хаки́мун", ru: "Мудрый", keys: ["мудр"], cat: "Имена Аллаха" },
+    { ar: "تَوَّابٌ", tr: "тавва́бун", ru: "Принимающий покаяние", keys: ["покаян"], cat: "Имена Аллаха" },
+    { ar: "أَكْبَرُ", tr: "акбару", ru: "Величайший", keys: ["величайш", "больш"], cat: "Имена Аллаха" },
+    { ar: "خَالِقٌ", tr: "ха́ликун", ru: "Творец, Создатель", keys: ["творец", "создател"], cat: "Описания" },
+    { ar: "عَالِمٌ", tr: "‘а́лимун", ru: "знающий, ученый", keys: ["знающ", "учен"], cat: "Описания" },
+    { ar: "مَكْتُوبٌ", tr: "макту́бун", ru: "предписанное", keys: ["написан", "предписан"], cat: "Описания" },
+    { ar: "مَعْلُومٌ", tr: "ма‘лю́мун", ru: "известный, определенный", keys: ["известн", "определен"], cat: "Описания" },
+    { ar: "خَلْقٌ", tr: "халькун", ru: "творение", keys: ["творен", "создан"], cat: "Масдары" },
+    { ar: "عِبَادَةٌ", tr: "‘иба́датун", ru: "поклонение", keys: ["поклонен"], cat: "Масдары" },
+    { ar: "مَغْفِرَةٌ", tr: "магфиратун", ru: "прощение", keys: ["прощен"], cat: "Масдары" },
+    { ar: "رَحْمَةٌ", tr: "рахматун", ru: "милость", keys: ["милост"], cat: "Масдары" },
+    { ar: "هِدَايَةٌ", tr: "хида́йатун", ru: "наставление", keys: ["наставлен"], cat: "Масдары" },
+    { ar: "حِفْظٌ", tr: "хифзун", ru: "сохранение, заучивание", keys: ["сохранен", "заучиван"], cat: "Масдары" },
+    { ar: "خَلَقَ", tr: "халяка", ru: "сотворил", keys: ["сотворил", "создал"], cat: "Глаголы" },
+    { ar: "نَزَّلَ", tr: "наззаля", ru: "ниспослал", keys: ["ниспослал"], cat: "Глаголы" },
+    { ar: "عَلِمَ", tr: "‘алима", ru: "познал, узнал", keys: ["познал", "узнал"], cat: "Глаголы" },
+    { ar: "يَعْلَمُ", tr: "йа‘ляму", ru: "знает", keys: ["знает"], cat: "Глаголы" },
+    { ar: "قُلْ", tr: "куль", ru: "скажи!", keys: ["скаж"], cat: "Частицы" },
+    { ar: "كُلُّ", tr: "куллю", ru: "каждый, всякий", keys: ["кажд", "всяк"], cat: "Частицы" },
+    { ar: "إِنَّ", tr: "инна", ru: "поистине, воистину", keys: ["поистин", "воистин"], cat: "Частицы" },
+    { ar: "إِلَّا", tr: "илля́", ru: "кроме", keys: ["кром"], cat: "Частицы" }
+];
+
+let customWords = JSON.parse(localStorage.getItem('customArabicWords') || '[]');
+function getAllWords() { return [...customWords, ...baseVocabulary]; }
+
+const surasData = [
+    { title: "1. Сура «Аль-Фатиха» (Открывающая)", ar: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ۝ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ۝ الرَّحْمَٰنِ الرَّحِيمِ ۝ مَالِكِ يَوْمِ الدِّينِ ۝ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ۝ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ۝ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ", ru: "Во имя Аллаха, Милостивого, Милосердного. Хвала Аллаху, Господу миров, Милостивому, Милосердному, Властелину Дня воздаяния! Тебе одному мы поклоняемся и Тебя одного просим о помощи. Веди нас прямым путем, путем тех, кого Ты облагодетельствовал, не тех, на кого пал гнев, и не заблудших." },
+    { title: "2. Аят аль-Курси (Аят Трона, 2:255)", ar: "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ", ru: "Аллах — нет божества, кроме Него, Живого, Вседержителя. Не охватывает Его ни дремота, ни сон. Ему принадлежит то, что на небесах, и то, что на земле. Кто же станет заступаться пред Ним, иначе как с Его дозволения? Он знает то, что перед ними, и то, что позади них. Они не постигают ничего из Его знания, кроме того, что Он пожелает. Его Престол объемлет небеса и землю, и не тяготит Его оберегание их. Он — Возвышенный, Великий." },
+    { title: "3. Сура «Аль-Ихляс» (Искренность, 112)", ar: "قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ", ru: "Скажи: «Он — Аллах, Единый, Аллах Самодостаточный. Он не родил и не был рожден, и не было никого, равного Ему»." },
+    { title: "4. Сура «Аль-Фалак» (Рассвет, 113)", ar: "قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِنْ شَرِّ مَا خَلَقَ ۝ وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ", ru: "Скажи: «Прибегаю к защите Господа рассвета от зла того, что Он сотворил, от зла мрака, когда он сгущается, от зла дующих на узлы, и от зла завистника, когда он завидует»." },
+    { title: "5. Сура «Ан-Нас» (Люди, 114)", ar: "قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ", ru: "Скажи: «Прибегаю к защите Господа людей, Царя людей, Бога людей, от зла искусителя отступающего, который наущает в грудях людей, из джиннов и людей»." },
+    { title: "6. Сура «Аль-Каусар» (Изобилие, 108)", ar: "إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ ۝ فَصَلِّ لِرَبِّكَ وَانْحَرْ ۝ إِنَّ شَانِئَكَ هُوَ الْأَبْتَرُ", ru: "Поистине, Мы даровали тебе Изобилие (Каусар). Посему молись Господу твоему и закалывай жертву. Поистине, ненавистник твой — сам отсеченный." },
+    { title: "7. Сура «Аль-Аср» (Предвечернее время, 103)", ar: "وَالْعَصْرِ ۝ إِنَّ الْإِنْسَانَ لَفِي خُسْرٍ ۝ إِلَّا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ وَتَوَاصَوْا بِالْحَقِّ وَتَوَاصَوْا بِالصَّبْرِ", ru: "Клянусь предвечерним временем, поистине, человек в убытке, кроме тех, которые уверовали, совершали праведные деяния, заповедали друг другу истину и заповедали друг другу терпение." },
+    { title: "8. Сура «Ан-Наср» (Помощь, 110)", ar: "إِذَا جَاءَ نَصْرُ اللَّهِ وَالْفَتْحُ ۝ وَرَأَيْتَ النَّاسَ يَدْخُلُونَ فِي دِينِ اللَّهِ أَفْوَاجًا ۝ فَسَبِّحْ بِحَمْدِ رَبِّكَ وَاسْتَغْفِرْهُ ۚ إِنَّهُ كَانَ تَوَّابًا", ru: "Когда придет помощь Аллаха и победа, и ты увидишь, как люди входят в религию Аллаха толпами, то восславь хвалой Господа твоего и попроси у Него прощения. Поистине, Он — Принимающий покаяние." },
+    { title: "9. Сура «Курайш» (106)", ar: "لِإِيلَافِ قُرَيْشٍ ۝ إِيلَافِهِمْ رِحْلَةَ الشِّتَاءِ وَالصَّيْفِ ۝ فَلْيَعْبُدُوا رَبَّ هَٰذَا الْبَيْتِ ۝ الَّذِي أَطْعَمَهُمْ مِنْ جُوعٍ وَآمَنَهُمْ مِنْ خَوْفٍ", ru: "Ради единения курайшитов, единения их во время зимнего и летнего путешествий. Пусть же они поклоняются Господу этого Дома, Который накормил их после голода и обезопасил их от страха." },
+    { title: "10. Сура «Аль-Масад» (Пальмовые волокна, 111)", ar: "تَبَّتْ يَدَا أَبِي لَهَبٍ وَتَبَّ ۝ مَا أَغْنَىٰ عَنْهُ مَالُهُ وَمَا كَسَبَ ۝ سَيَصْلَىٰ نَارًا ذَاتَ لَهَبٍ ۝ وَامْرَأَتُهُ حَمَّالَةَ الْحَطَبِ ۝ فِي جِيدِهَا حَبْلٌ مِنْ مَسَدٍ", ru: "Да сгинут две руки Абу Ляхаба, и сам он сгинул! Не помогло ему богатство его и то, что он приобрел. Он войдет в Огонь пламенеющий, и жена его, носильщица дров, на шее у нее будет веревка из пальмовых волокон." }
+];
+
+// Генератор сотен фраз из изученных слов и шаблонов
+const genTemplates = [
+    () => {
+        const nouns = [
+            { ar: "اَلْعِلْمُ", ru: "Знание", k: "знан" },
+            { ar: "اَلْقُرْآنُ", ru: "Коран", k: "коран" },
+            { ar: "اَلصَّبْرُ", ru: "Терпение", k: "терпен" },
+            { ar: "اَلْحَقُّ", ru: "Истина", k: "истин" },
+            { ar: "اَلصَّلَاةُ", ru: "Молитва", k: "молитв" },
+            { ar: "عِبَادَةُ اللَّهِ", ru: "Поклонение Аллаху", k: "поклонен" },
+            { ar: "حِفْظُ الْقُرْآنِ", ru: "Заучивание Корана", k: "заучиван" }
+        ];
+        const preds = [
+            { ar: "نُورٌ", ru: "свет", k: "свет" },
+            { ar: "خَيْرٌ", ru: "благо", k: "благ" },
+            { ar: "حَقٌّ", ru: "истина", k: "истин" },
+            { ar: "رَحْمَةٌ", ru: "милость", k: "милост" }
+        ];
+        const n = nouns[Math.floor(Math.random() * nouns.length)];
+        const p = preds[Math.floor(Math.random() * preds.length)];
+        return {
+            ar: `${n.ar} ${p.ar}`,
+            ru: `${n.ru} — ${p.ru}`,
+            punct: `В русском языке между подлежащим и сказуемым ставится тире: «${n.ru} — ${p.ru}».`,
+            keys: [n.k, p.k],
+            breakdown: [{ w: n.ar, d: n.ru }, { w: p.ar, d: p.ru }]
+        };
+    },
+    () => {
+        const items = [
+            { ar: "الصَّبْرَ", ru: "терпение", k: "терпен" },
+            { ar: "الْحَقَّ", ru: "истина", k: "истин" },
+            { ar: "الْقُرْآنَ", ru: "Коран", k: "коран" },
+            { ar: "يَوْمَ الدِّينِ", ru: "День Воздаяния", k: "воздаян" }
+        ];
+        const adjs = [
+            { ar: "خَيْرٌ", ru: "благо (лучше)", k: ["благ", "лучш"] },
+            { ar: "حَقٌّ", ru: "истина", k: ["истин"] },
+            { ar: "عَظِيمٌ", ru: "велик", k: ["велик"] }
+        ];
+        const i = items[Math.floor(Math.random() * items.length)];
+        const a = adjs[Math.floor(Math.random() * adjs.length)];
+        return {
+            ar: `إِنَّ ${i.ar} ${a.ar}`,
+            ru: `Поистине, ${i.ru} — ${a.ru}`,
+            punct: `После слова «Поистине» ставится запятая, а перед сказуемым — тире: «Поистине, ${i.ru} — ${a.ru}».`,
+            keys: [["поистин", "воистин"], i.k, a.k],
+            breakdown: [{ w: "إِنَّ", d: "Поистине" }, { w: i.ar, d: i.ru }, { w: a.ar, d: a.ru }]
+        };
+    },
+    () => {
+        const verbs = [
+            { ar: "خَلَقَ اللَّهُ", ru: "Аллах сотворил", k: ["аллах", "сотворил"] },
+            { ar: "يَعْلَمُ اللَّهُ", ru: "Аллах знает", k: ["аллах", "знает"] },
+            { ar: "نَزَّلَ اللَّهُ", ru: "Аллах ниспослал", k: ["аллах", "ниспослал"] }
+        ];
+        const objs = [
+            { ar: "السَّمَاوَاتِ وَالْأَرْضَ", ru: "небеса и землю", k: ["небес", "земл"] },
+            { ar: "الْكِتَابَ", ru: "Писание (Книгу)", k: ["писан", "книг"] },
+            { ar: "الْإِنْسَانَ", ru: "человека", k: ["человек"] },
+            { ar: "مَا فِي الْقَلْبِ", ru: "то, что в сердце", k: ["сердц"] }
+        ];
+        const v = verbs[Math.floor(Math.random() * verbs.length)];
+        const o = objs[Math.floor(Math.random() * objs.length)];
+        return {
+            ar: `${v.ar} ${o.ar}`,
+            ru: `${v.ru} ${o.ru}`,
+            punct: "",
+            keys: [...v.k, o.k],
+            breakdown: [{ w: v.ar, d: v.ru }, { w: o.ar, d: o.ru }]
+        };
+    },
+    () => {
+        const names = [
+            { ar: "غَفُورًا رَحِيمًا", ru: "Прощающим, Милосердным", k: ["прощающ", "милосерд"] },
+            { ar: "عَلِيمًا حَكِيمًا", ru: "Всезнающим, Мудрым", k: ["всезнающ", "мудр"] },
+            { ar: "تَوَّابًا رَحِيمًا", ru: "Принимающим покаяние, Милосердным", k: ["покаян", "милосерд"] }
+        ];
+        const n = names[Math.floor(Math.random() * names.length)];
+        return {
+            ar: `وَكَانَ اللَّهُ ${n.ar}`,
+            ru: `И Аллах [всегда] является ${n.ru}`,
+            punct: "Два однородных имени Аллаха разделяются запятой.",
+            keys: ["аллах", ...n.k],
+            breakdown: [{ w: "وَكَانَ اللَّهُ", d: "И Аллах всегда является" }, { w: n.ar, d: n.ru }]
+        };
+    }
+];
+
+function renderWords(list) {
+    document.getElementById('wordList').innerHTML = list.map(item => `
+        <div class="word-card">
+            <div>
+                <div class="word-trans">${item.ru}</div>
+                <div class="word-translit">${item.tr}</div>
+                <span class="word-cat">${item.cat}</span>
+            </div>
+            <div class="arabic">${item.ar}</div>
+        </div>
+    `).join('');
+}
+
+function filterWords() {
+    const q = document.getElementById('searchInput').value.toLowerCase().trim();
+    renderWords(getAllWords().filter(w => w.ru.toLowerCase().includes(q) || w.tr.toLowerCase().includes(q) || w.ar.includes(q)));
+}
+
+function renderSuras() {
+    document.getElementById('suraList').innerHTML = surasData.map(s => `
+        <div class="sura-card">
+            <div class="sura-title">${s.title}</div>
+            <div class="arabic-phrase">${s.ar}</div>
+            <div class="sura-ru">${s.ru}</div>
+        </div>
+    `).join('');
+}
+
+function switchTab(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+}
+
+function openModal(id) {
+    if (id === 'aiModal') document.getElementById('apiKeyInput').value = localStorage.getItem('geminiApiKey') || '';
+    document.getElementById(id).classList.add('open');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function saveNewWord() {
+    const ar = document.getElementById('newAr').value.trim();
+    const tr = document.getElementById('newTr').value.trim();
+    const ru = document.getElementById('newRu').value.trim();
+    if (!ar || !ru) return;
+    customWords.unshift({ ar, tr: tr || "—", ru, keys: [ru.toLowerCase().slice(0, 4)], cat: "Мой словарь" });
+    localStorage.setItem('customArabicWords', JSON.stringify(customWords));
+    document.getElementById('newAr').value = '';
+    document.getElementById('newTr').value = '';
+    document.getElementById('newRu').value = '';
+    closeModal('addModal');
+    renderWords(getAllWords());
+}
+
+function saveApiKey() {
+    const key = document.getElementById('apiKeyInput').value.trim();
+    localStorage.setItem('geminiApiKey', key);
+    closeModal('aiModal');
+}
+
+// Умная проверка с поддержкой синонимов (массивы внутри keys = ИЛИ)
+function smartCheck(userText, keys) {
+    const clean = userText.toLowerCase().replace(/[ё]/g, 'е').replace(/[.,!?;:—\-–()«»"]/g, ' ').trim();
+    if (!clean) return 'empty';
+    let hits = 0;
+    for (const k of keys) {
+        if (Array.isArray(k)) {
+            if (k.some(syn => clean.includes(syn))) hits++;
+        } else {
+            if (clean.includes(k)) hits++;
+        }
+    }
+    return (hits / keys.length) >= 0.65 ? 'good' : 'error';
+}
+
+function hasPunctuationIssue(userText, targetRu) {
+    const userHasPunct = /[,—\-:]/.test(userText);
+    const targetHasPunct = /[,—\-:]/.test(targetRu);
+    return targetHasPunct && !userHasPunct;
+}
+
+// Разминка по 1 слову
+let curWord = null;
+let wCount = 0;
+function nextWarmup() {
+    const list = getAllWords();
+    curWord = list[Math.floor(Math.random() * list.length)];
+    document.getElementById('warmupArabic').textContent = curWord.ar;
+    document.getElementById('warmupInput').value = '';
+    const fb = document.getElementById('warmupFeedback');
+    fb.className = 'feedback';
+    fb.innerHTML = '';
+}
+function checkWarmup() {
+    const ans = document.getElementById('warmupInput').value.trim();
+    const fb = document.getElementById('warmupFeedback');
+    const st = smartCheck(ans, curWord.keys);
+    if (st === 'empty') {
+        fb.className = 'feedback show hint';
+        fb.innerHTML = `💡 Перевод: <b>${curWord.ru}</b> (${curWord.tr})`;
+        return;
+    }
+    wCount++;
+    document.getElementById('warmupCount').textContent = wCount;
+    if (st === 'good') {
+        fb.className = 'feedback show ok';
+        fb.innerHTML = `✅ <b>Верно!</b> Эталон: <b>${curWord.ru}</b> (${curWord.tr})`;
+    } else {
+        fb.className = 'feedback show warn';
+        fb.innerHTML = `❌ <b>Неточно.</b> Вы написали: <i>«${ans}»</i><br>📖 Правильно: <b>${curWord.ru}</b> (${curWord.tr})`;
+    }
+}
+
+// Генератор и сеть
+let curSent = null;
+let pCount = 0;
+
+function generateSentence() {
+    document.getElementById('practiceModeLabel').textContent = "Режим: Бесконечный генератор";
+    const tpl = genTemplates[Math.floor(Math.random() * genTemplates.length)];
+    curSent = tpl();
+    document.getElementById('practiceArabic').textContent = curSent.ar;
+    document.getElementById('practiceInput').value = '';
+    const fb = document.getElementById('practiceFeedback');
+    fb.className = 'feedback';
+    fb.innerHTML = '';
+}
+
+async function fetchQuranAyah() {
+    document.getElementById('practiceModeLabel').textContent = "🌐 Загрузка аята из сети...";
+    const fb = document.getElementById('practiceFeedback');
+    fb.className = 'feedback';
+    try {
+        // Короткие суры (с 78 по 114) для посильного перевода
+        const suraNum = Math.floor(Math.random() * (114 - 85 + 1)) + 85;
+        const res = await fetch(`https://api.alquran.cloud/v1/surah/${suraNum}/editions/quran-uthmani,ru.kuliev`);
+        const data = await res.json();
+        const arAyahs = data.data[0].ayahs;
+        const ruAyahs = data.data[1].ayahs;
+        const idx = Math.floor(Math.random() * arAyahs.length);
+        const ruText = ruAyahs[idx].text;
+        const words = ruText.toLowerCase().replace(/[.,!?;:—\-«»"]/g, '').split(/\s+/).filter(w => w.length > 3).map(w => w.slice(0, 4));
+        curSent = {
+            ar: arAyahs[idx].text,
+            ru: `${ruText} (Сура ${data.data[0].englishName}, аят ${arAyahs[idx].numberInSurah})`,
+            punct: "",
+            keys: words.length ? words : ["аллах"],
+            breakdown: []
+        };
+        document.getElementById('practiceArabic').textContent = curSent.ar;
+        document.getElementById('practiceInput').value = '';
+        document.getElementById('practiceModeLabel').textContent = `🌐 Сура ${suraNum}, аят ${arAyahs[idx].numberInSurah}`;
+    } catch (e) {
+        document.getElementById('practiceModeLabel').textContent = "Нет сети — включен локальный генератор";
+        generateSentence();
+    }
+}
+
+async function checkPractice() {
+    const ans = document.getElementById('practiceInput').value.trim();
+    const fb = document.getElementById('practiceFeedback');
+    const apiKey = localStorage.getItem('geminiApiKey');
+
+    // Если пользователь подключил свой Gemini API ключ
+    if (apiKey && ans) {
+        fb.className = 'feedback show hint';
+        fb.innerHTML = "⏳ ИИ-учитель проверяет ваш перевод...";
+        try {
+            const prompt = `Ты учитель коранического арабского языка. Ученик перевел арабскую фразу "${curSent.ar}" (эталон: "${curSent.ru}") как: "${ans}". Оцени кратко на русском: если смысл верный, похвали и мягко отметь, если не хватает запятых или дефиса. Если есть смысловая ошибка, разбери по словам.`;
+            const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+            });
+            const d = await r.json();
+            const reply = d.candidates[0].content.parts[0].text;
+            pCount++;
+            document.getElementById('practiceCount').textContent = pCount;
+            fb.className = 'feedback show ok';
+            fb.innerHTML = reply.replace(/
+/g, '<br>');
+            return;
+        } catch (err) {
+            // Если ключ не сработал, переходим к встроенной проверке
+        }
+    }
+
+    const st = smartCheck(ans, curSent.keys);
+    let bdHtml = '';
+    if (curSent.breakdown && curSent.breakdown.length) {
+        bdHtml = `<div class="breakdown-box"><b>🔍 Разбор фразы:</b>` +
+            curSent.breakdown.map(b => `<div class="breakdown-item"><div>${b.d}</div><div class="arabic-inline">${b.w}</div></div>`).join('') +
+            `</div>`;
+    }
+
+    if (st === 'empty') {
+        fb.className = 'feedback show hint';
+        fb.innerHTML = `💡 Точный перевод: <b>${curSent.ru}</b>` + bdHtml;
+        return;
+    }
+
+    pCount++;
+    document.getElementById('practiceCount').textContent = pCount;
+
+    if (st === 'good') {
+        fb.className = 'feedback show ok';
+        let msg = `✅ <b>Ответ верный в общем!</b> Ваш вариант: <i>«${ans}»</i><br>📖 Эталон: <b>${curSent.ru}</b>`;
+        if (hasPunctuationIssue(ans, curSent.ru) && curSent.punct) {
+            msg += `<div class="punct-note">✍️ <b>Подсказка по пунктуации:</b> ${curSent.punct}</div>`;
+        }
+        fb.innerHTML = msg;
+    } else {
+        fb.className = 'feedback show warn';
+        fb.innerHTML = `❌ <b>Давайте разберем ошибку!</b> Ваш вариант: <i>«${ans}»</i><br>📖 Точный перевод: <b>${curSent.ru}</b>` + bdHtml;
+    }
+}
+
+renderWords(getAllWords());
+renderSuras();
+nextWarmup();
+generateSentence();
+</script>
+</body>
+</html>
