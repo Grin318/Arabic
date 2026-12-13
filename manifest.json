@@ -1,16 +1,26 @@
 {
   "name": "Коранический Арабский — Тренажер",
   "short_name": "Арабский",
+  "description": "Тренажер коранического арабского: словарь, фразы, суры, ИИ-учитель.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#f8fafc",
   "theme_color": "#0f766e",
+  "lang": "ru",
   "icons": [
     {
       "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='100' fill='%230f766e'/><text x='256' y='320' font-size='260' text-anchor='middle' fill='white' font-family='serif'>ق</text></svg>",
       "sizes": "512x512",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='100' fill='%230f766e'/><text x='256' y='320' font-size='260' text-anchor='middle' fill='white' font-family='serif'>ق</text></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
     }
   ]
 }
