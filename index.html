@@ -261,3 +261,337 @@ function getAllWords() { return [...customWords, ...baseVocabulary]; }
 
 const surasData = [
     { title: "1. Сура «Аль-Фатиха» (Открывающая)", ar: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ۝ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ۝ الرَّحْمَٰنِ الرَّحِيمِ ۝ مَالِكِ يَوْمِ الدِّينِ ۝ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَ
+    { title: "2. Аят аль-Курси (Аят Трона, 2:255)", ar: "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ", ru: "Аллах — нет божества, кроме Него, Живого, Вседержителя. Не охватывает Его ни дремота, ни сон. Ему принадлежит то, что на небесах, и то, что на земле. Кто же станет заступаться пред Ним, иначе как с Его дозволения? Он знает то, что перед ними, и то, что позади них. Они не постигают ничего из Его знания, кроме того, что Он пожелает. Его Престол объемлет небеса и землю, и не тяготит Его оберегание их. Он — Возвышенный, Великий." },
+    { title: "3. Сура «Аль-Ихляс» (Искренность, 112)", ar: "قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ", ru: "Скажи: «Он — Аллах, Единый, Аллах Самодостаточный. Он не родил и не был рожден, и не было никого, равного Ему»." },
+    { title: "4. Сура «Аль-Фалак» (Рассвет, 113)", ar: "قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِنْ شَرِّ مَا خَلَقَ ۝ وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ", ru: "Скажи: «Прибегаю к защите Господа рассвета от зла того, что Он сотворил, от зла мрака, когда он сгущается, от зла дующих на узлы, и от зла завистника, когда он завидует»." },
+    { title: "5. Сура «Ан-Нас» (Люди, 114)", ar: "قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ", ru: "Скажи: «Прибегаю к защите Господа людей, Царя людей, Бога людей, от зла искусителя отступающего, который наущает в грудях людей, из джиннов и людей»." },
+    { title: "6. Сура «Аль-Каусар» (Изобилие, 108)", ar: "إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ ۝ فَصَلِّ لِرَبِّكَ وَانْحَرْ ۝ إِنَّ شَانِئَكَ هُوَ الْأَبْتَرُ", ru: "Поистине, Мы даровали тебе Изобилие (Каусар). Посему молись Господу твоему и закалывай жертву. Поистине, ненавистник твой — сам отсеченный." },
+    { title: "7. Сура «Аль-Аср» (Предвечернее время, 103)", ar: "وَالْعَصْرِ ۝ إِنَّ الْإِنْسَانَ لَفِي خُسْرٍ ۝ إِلَّا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ وَتَوَاصَوْا بِالْحَقِّ وَتَوَاصَوْا بِالصَّبْرِ", ru: "Клянусь предвечерним временем, поистине, человек в убытке, кроме тех, которые уверовали, совершали праведные деяния, заповедали друг другу истину и заповедали друг другу терпение." },
+    { title: "8. Сура «Ан-Наср» (Помощь, 110)", ar: "إِذَا جَاءَ نَصْرُ اللَّهِ وَالْفَتْحُ ۝ وَرَأَيْتَ النَّاسَ يَدْخُلُونَ فِي دِينِ اللَّهِ أَفْوَاجًا ۝ فَسَبِّحْ بِحَمْدِ رَبِّكَ وَاسْتَغْفِرْهُ ۚ إِنَّهُ كَانَ تَوَّابًا", ru: "Когда придет помощь Аллаха и победа, и ты увидишь, как люди входят в религию Аллаха толпами, то восславь хвалой Господа твоего и попроси у Него прощения. Поистине, Он — Принимающий покаяние." },
+    { title: "9. Сура «Курайш» (106)", ar: "لِإِيلَافِ قُرَيْشٍ ۝ إِيلَافِهِمْ رِحْلَةَ الشِّتَاءِ وَالصَّيْفِ ۝ فَلْيَعْبُدُوا رَبَّ هَٰذَا الْبَيْتِ ۝ الَّذِي أَطْعَمَهُمْ مِنْ جُوعٍ وَآمَنَهُمْ مِنْ خَوْفٍ", ru: "Ради единения курайшитов, единения их во время зимнего и летнего путешествий. Пусть же они поклоняются Господу этого Дома, Который накормил их после голода и обезопасил их от страха." },
+    { title: "10. Сура «Аль-Масад» (Пальмовые волокна, 111)", ar: "تَبَّتْ يَدَا أَبِي لَهَبٍ وَتَبَّ ۝ مَا أَغْنَىٰ عَنْهُ مَالُهُ وَمَا كَسَبَ ۝ سَيَصْلَىٰ نَارًا ذَاتَ لَهَبٍ ۝ وَامْرَأَتُهُ حَمَّالَةَ الْحَطَبِ ۝ فِي جِيدِهَا حَبْلٌ مِنْ مَسَدٍ", ru: "Да сгинут две руки Абу Ляхаба, и сам он сгинул! Не помогло ему богатство его и то, что он приобрел. Он войдет в Огонь пламенеющий, и жена его, носильщица дров, на шее у нее будет веревка из пальмовых волокон." }
+];
+
+const genTemplates = [
+    () => {
+        const nouns = [
+            { ar: "اَلْعِلْمُ", ru: "Знание", k: "знан" },
+            { ar: "اَلْقُرْآنُ", ru: "Коран", k: "коран" },
+            { ar: "اَلصَّبْرُ", ru: "Терпение", k: "терпен" },
+            { ar: "اَلْحَقُّ", ru: "Истина", k: "истин" },
+            { ar: "اَلصَّلَاةُ", ru: "Молитва", k: "молитв" },
+            { ar: "عِبَادَةُ اللَّهِ", ru: "Поклонение Аллаху", k: "поклонен" },
+            { ar: "حِفْظُ الْقُرْآنِ", ru: "Заучивание Корана", k: "заучиван" }
+        ];
+        const preds = [
+            { ar: "نُورٌ", ru: "свет", k: "свет" },
+            { ar: "خَيْرٌ", ru: "благо", k: "благ" },
+            { ar: "حَقٌّ", ru: "истина", k: "истин" },
+            { ar: "رَحْمَةٌ", ru: "милость", k: "милост" }
+        ];
+        const n = nouns[Math.floor(Math.random() * nouns.length)];
+        const p = preds[Math.floor(Math.random() * preds.length)];
+        return {
+            ar: `${n.ar} ${p.ar}`,
+            ru: `${n.ru} — ${p.ru}`,
+            punct: `В русском языке между подлежащим и сказуемым ставится тире: «${n.ru} — ${p.ru}».`,
+            keys: [n.k, p.k],
+            breakdown: [{ w: n.ar, d: n.ru }, { w: p.ar, d: p.ru }]
+        };
+    },
+    () => {
+        const items = [
+            { ar: "الصَّبْرَ", ru: "терпение", k: "терпен" },
+            { ar: "الْحَقَّ", ru: "истина", k: "истин" },
+            { ar: "الْقُرْآنَ", ru: "Коран", k: "коран" },
+            { ar: "يَوْمَ الدِّينِ", ru: "День Воздаяния", k: "воздаян" }
+        ];
+        const adjs = [
+            { ar: "خَيْرٌ", ru: "благо (лучше)", k: ["благ", "лучш"] },
+            { ar: "حَقٌّ", ru: "истина", k: ["истин"] },
+            { ar: "عَظِيمٌ", ru: "велик", k: ["велик"] }
+        ];
+        const i = items[Math.floor(Math.random() * items.length)];
+        const a = adjs[Math.floor(Math.random() * adjs.length)];
+        return {
+            ar: `إِنَّ ${i.ar} ${a.ar}`,
+            ru: `Поистине, ${i.ru} — ${a.ru}`,
+            punct: `После слова «Поистине» ставится запятая, а перед сказуемым — тире: «Поистине, ${i.ru} — ${a.ru}».`,
+            keys: [["поистин", "воистин"], i.k, a.k],
+            breakdown: [{ w: "إِنَّ", d: "Поистине" }, { w: i.ar, d: i.ru }, { w: a.ar, d: a.ru }]
+        };
+    },
+    () => {
+        const verbs = [
+            { ar: "خَلَقَ اللَّهُ", ru: "Аллах сотворил", k: ["аллах", "сотворил"] },
+            { ar: "يَعْلَمُ اللَّهُ", ru: "Аллах знает", k: ["аллах", "знает"] },
+            { ar: "نَزَّلَ اللَّهُ", ru: "Аллах ниспослал", k: ["аллах", "ниспослал"] }
+        ];
+        const objs = [
+            { ar: "السَّمَاوَاتِ وَالْأَرْضَ", ru: "небеса и землю", k: ["небес", "земл"] },
+            { ar: "الْكِتَابَ", ru: "Писание (Книгу)", k: ["писан", "книг"] },
+            { ar: "الْإِنْسَانَ", ru: "человека", k: ["человек"] },
+            { ar: "مَا فِي الْقَلْبِ", ru: "то, что в сердце", k: ["сердц"] }
+        ];
+        const v = verbs[Math.floor(Math.random() * verbs.length)];
+        const o = objs[Math.floor(Math.random() * objs.length)];
+        return {
+            ar: `${v.ar} ${o.ar}`,
+            ru: `${v.ru} ${o.ru}`,
+            punct: "",
+            keys: [...v.k, o.k],
+            breakdown: [{ w: v.ar, d: v.ru }, { w: o.ar, d: o.ru }]
+        };
+    },
+    () => {
+        const names = [
+            { ar: "غَفُورًا رَحِيمًا", ru: "Прощающим, Милосердным", k: ["прощающ", "милосерд"] },
+            { ar: "عَلِيمًا حَكِيمًا", ru: "Всезнающим, Мудрым", k: ["всезнающ", "мудр"] },
+            { ar: "تَوَّابًا رَحِيمًا", ru: "Принимающим покаяние, Милосердным", k: ["покаян", "милосерд"] }
+        ];
+        const n = names[Math.floor(Math.random() * names.length)];
+        return {
+            ar: `وَكَانَ اللَّهُ ${n.ar}`,
+            ru: `И Аллах [всегда] является ${n.ru}`,
+            punct: "Два однородных имени Аллаха разделяются запятой.",
+            keys: ["аллах", ...n.k],
+            breakdown: [{ w: "وَكَانَ اللَّهُ", d: "И Аллах всегда является" }, { w: n.ar, d: n.ru }]
+        };
+    }
+];
+
+function renderWords(list) {
+    document.getElementById('wordList').innerHTML = list.map(item => `
+        <div class="word-card">
+            <div>
+                <div class="word-trans">${escapeHTML(item.ru)}</div>
+                <div class="word-translit">${escapeHTML(item.tr)}</div>
+                <span class="word-cat">${escapeHTML(item.cat)}</span>
+            </div>
+            <div class="arabic">${item.ar}</div>
+        </div>
+    `).join('');
+}
+
+function filterWords() {
+    const q = document.getElementById('searchInput').value.toLowerCase().trim();
+    renderWords(getAllWords().filter(w => w.ru.toLowerCase().includes(q) || w.tr.toLowerCase().includes(q) || w.ar.includes(q)));
+}
+
+function renderSuras() {
+    document.getElementById('suraList').innerHTML = surasData.map(s => `
+        <div class="sura-card">
+            <div class="sura-title">${s.title}</div>
+            <div class="arabic-phrase">${s.ar}</div>
+            <div class="sura-ru">${s.ru}</div>
+        </div>
+    `).join('');
+}
+
+function switchTab(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+}
+
+function openModal(id) {
+    if (id === 'aiModal') document.getElementById('apiKeyInput').value = localStorage.getItem('geminiApiKey') || '';
+    document.getElementById(id).classList.add('open');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function saveNewWord() {
+    const ar = document.getElementById('newAr').value.trim();
+    const tr = document.getElementById('newTr').value.trim();
+    const ru = document.getElementById('newRu').value.trim();
+    if (!ar || !ru) return;
+    customWords.unshift({ ar, tr: tr || "—", ru, keys: [ru.toLowerCase().slice(0, 4)], cat: "Мой словарь" });
+    localStorage.setItem('customArabicWords', JSON.stringify(customWords));
+    document.getElementById('newAr').value = '';
+    document.getElementById('newTr').value = '';
+    document.getElementById('newRu').value = '';
+    closeModal('addModal');
+    renderWords(getAllWords());
+}
+
+function saveApiKey() {
+    const key = document.getElementById('apiKeyInput').value.trim();
+    localStorage.setItem('geminiApiKey', key);
+    closeModal('aiModal');
+}
+
+function smartCheck(userText, keys) {
+    const clean = userText.toLowerCase().replace(/[ё]/g, 'е').replace(/[.,!?;:—\-–()«»"]/g, ' ').trim();
+    if (!clean) return 'empty';
+    let hits = 0;
+    for (const k of keys) {
+        if (Array.isArray(k)) {
+            if (k.some(syn => clean.includes(syn))) hits++;
+        } else {
+            if (clean.includes(k)) hits++;
+        }
+    }
+    return (hits / keys.length) >= 0.65 ? 'good' : 'error';
+}
+
+function hasPunctuationIssue(userText, targetRu) {
+    const userHasPunct = /[,—\-:]/.test(userText);
+    const targetHasPunct = /[,—\-:]/.test(targetRu);
+    return targetHasPunct && !userHasPunct;
+}
+
+let curWord = null;
+let wCount = 0;
+function nextWarmup() {
+    const list = getAllWords();
+    curWord = list[Math.floor(Math.random() * list.length)];
+    document.getElementById('warmupArabic').textContent = curWord.ar;
+    document.getElementById('warmupInput').value = '';
+    const fb = document.getElementById('warmupFeedback');
+    fb.className = 'feedback';
+    fb.innerHTML = '';
+}
+
+function checkWarmup() {
+    const ans = document.getElementById('warmupInput').value.trim();
+    const fb = document.getElementById('warmupFeedback');
+    const st = smartCheck(ans, curWord.keys);
+    if (st === 'empty') {
+        fb.className = 'feedback show hint';
+        fb.innerHTML = `💡 Перевод: <b>${curWord.ru}</b> (${curWord.tr})`;
+        return;
+    }
+    wCount++;
+    document.getElementById('warmupCount').textContent = wCount;
+    if (st === 'good') {
+        fb.className = 'feedback show ok';
+        fb.innerHTML = `✅ <b>Верно!</b> Эталон: <b>${curWord.ru}</b> (${curWord.tr})`;
+    } else {
+        fb.className = 'feedback show warn';
+        fb.innerHTML = `❌ <b>Неточно.</b> Вы написали: <i>«${ans}»</i><br>📖 Правильно: <b>${curWord.ru}</b> (${curWord.tr})`;
+    }
+}
+
+let curSent = null;
+let pCount = 0;
+
+function generateSentence() {
+    document.getElementById('practiceModeLabel').textContent = "Режим: Бесконечный генератор";
+    const tpl = genTemplates[Math.floor(Math.random() * genTemplates.length)];
+    curSent = tpl();
+    document.getElementById('practiceArabic').textContent = curSent.ar;
+    document.getElementById('practiceInput').value = '';
+    const fb = document.getElementById('practiceFeedback');
+    fb.className = 'feedback';
+    fb.innerHTML = '';
+}
+
+function showPracticeAnswer() {
+    if (!curSent) return;
+    const fb = document.getElementById('practiceFeedback');
+    fb.className = 'feedback show hint';
+    fb.innerHTML = `💡 Точный перевод: <b>${curSent.ru}</b>`;
+}
+
+function repeatPractice() {
+    if (!curSent) return;
+    document.getElementById('practiceInput').value = '';
+    const fb = document.getElementById('practiceFeedback');
+    fb.className = 'feedback';
+    fb.innerHTML = '';
+}
+
+async function fetchQuranAyah() {
+    document.getElementById('practiceModeLabel').textContent = "🌐 Загрузка аята из сети...";
+    const fb = document.getElementById('practiceFeedback');
+    fb.className = 'feedback';
+    try {
+        const suraNum = Math.floor(Math.random() * (114 - 85 + 1)) + 85;
+        const res = await fetch(`https://api.alquran.cloud/v1/surah/${suraNum}/editions/quran-uthmani,ru.kuliev`);
+        const data = await res.json();
+        const arAyahs = data.data[0].ayahs;
+        const ruAyahs = data.data[1].ayahs;
+        const idx = Math.floor(Math.random() * arAyahs.length);
+        const ruText = ruAyahs[idx].text;
+        const words = ruText.toLowerCase().replace(/[.,!?;:—\-«»"]/g, '').split(/\s+/).filter(w => w.length > 3).map(w => w.slice(0, 4));
+        curSent = {
+            ar: arAyahs[idx].text,
+            ru: `${ruText} (Сура ${data.data[0].englishName}, аят ${arAyahs[idx].numberInSurah})`,
+            punct: "",
+            keys: words.length ? words : ["аллах"],
+            breakdown: []
+        };
+        document.getElementById('practiceArabic').textContent = curSent.ar;
+        document.getElementById('practiceInput').value = '';
+        document.getElementById('practiceModeLabel').textContent = `🌐 Сура ${suraNum}, аят ${arAyahs[idx].numberInSurah}`;
+    } catch (e) {
+        document.getElementById('practiceModeLabel').textContent = "Нет сети — включен локальный генератор";
+        generateSentence();
+    }
+}
+
+async function checkPractice() {
+    const ans = document.getElementById('practiceInput').value.trim();
+    const fb = document.getElementById('practiceFeedback');
+    const apiKey = localStorage.getItem('geminiApiKey');
+
+    if (apiKey && ans) {
+        fb.className = 'feedback show hint';
+        fb.innerHTML = "⏳ ИИ-учитель проверяет ваш перевод...";
+        try {
+            const prompt = `Ты учитель коранического арабского языка. Ученик перевел арабскую фразу "${curSent.ar}" (эталон: "${curSent.ru}") как: "${ans}". Оцени кратко на русском: если смысл верный, похвали и мягко отметь, если не хватает запятых или дефиса. Если есть смысловая ошибка, разбери по словам.`;
+            const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+            });
+            const d = await r.json();
+            if (d.candidates && d.candidates[0]) {
+                const reply = d.candidates[0].content.parts[0].text;
+                pCount++;
+                document.getElementById('practiceCount').textContent = pCount;
+                fb.className = 'feedback show ok';
+                fb.innerHTML = reply.replace(/\n/g, '<br>');
+                return;
+            }
+        } catch (err) {}
+    }
+
+    const st = smartCheck(ans, curSent.keys);
+    let bdHtml = '';
+    if (curSent.breakdown && curSent.breakdown.length) {
+        bdHtml = `<div class="breakdown-box"><b>🔍 Разбор фразы:</b>` +
+            curSent.breakdown.map(b => `<div class="breakdown-item"><div>${b.d}</div><div class="arabic-inline">${b.w}</div></div>`).join('') +
+            `</div>`;
+    }
+
+    if (st === 'empty') {
+        fb.className = 'feedback show hint';
+        fb.innerHTML = `💡 Точный перевод: <b>${curSent.ru}</b>` + bdHtml;
+        return;
+    }
+
+    pCount++;
+    document.getElementById('practiceCount').textContent = pCount;
+
+    if (st === 'good') {
+        fb.className = 'feedback show ok';
+        let msg = `✅ <b>Ответ верный в общем!</b> Ваш вариант: <i>«${ans}»</i><br>📖 Эталон: <b>${curSent.ru}</b>`;
+        if (hasPunctuationIssue(ans, curSent.ru) && curSent.punct) {
+            msg += `<div class="punct-note">✍️ <b>Подсказка по пунктуации:</b> ${curSent.punct}</div>`;
+        }
+        fb.innerHTML = msg;
+    } else {
+        fb.className = 'feedback show warn';
+        fb.innerHTML = `❌ <b>Давайте разберем ошибку!</b> Ваш вариант: <i>«${ans}»</i><br>📖 Точный перевод: <b>${curSent.ru}</b>` + bdHtml;
+    }
+}
+
+renderWords(getAllWords());
+renderSuras();
+nextWarmup();
+generateSentence();
+</script>
+</body>
+</html>
