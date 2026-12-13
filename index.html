@@ -307,9 +307,13 @@
                 <div id="practiceArabic" class="arabic-phrase">إِنَّ الصَّبْرَ خَيْرٌ</div>
             </div>
             <textarea id="practiceInput" rows="2" class="answer-input" placeholder="Напишите перевод..."></textarea>
-            <div class="btn-row">
+            <div class="btn-row" style="margin-bottom:8px;">
                 <button class="btn btn-primary" onclick="checkPractice()">Проверить</button>
                 <button class="btn btn-secondary" onclick="generateSentence()">Новая фраза 🎲</button>
+            </div>
+            <div class="btn-row">
+                <button class="btn btn-secondary" onclick="showPracticeAnswer()">👁️ Показать ответ</button>
+                <button class="btn btn-secondary" onclick="repeatPractice()">🔄 Повторить</button>
             </div>
             <button class="btn btn-net" onclick="fetchQuranAyah()">🌐 Загрузить случайный аят из сети (Quran.com)</button>
             <div id="practiceFeedback" class="feedback"></div>
@@ -335,25 +339,14 @@
         </div>
     </div>
 </div>
-
-<!-- МОДАЛЬНОЕ ОКНО: НАСТРОЙКИ GEMINI API -->
-<div id="aiModal" class="modal">
-    <div class="modal-card">
-        <h3>⚙️ Подключить ИИ-учителя (Gemini)</h3>
-        <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:10px;">
-            Если вставить бесплатный API-ключ из <b>Google AI Studio</b>, тренажер будет проверять ваши ответы как живой преподаватель и объяснять нюансы. Без ключа работает встроенный умный алгоритм.
-        </p>
-        <input type="password" id="apiKeyInput" class="answer-input" placeholder="Вставьте Gemini API Key (AIzaSy...)">
-        <div class="btn-row">
-            <button class="btn btn-primary" onclick="saveApiKey()">Сохранить ключ</button>
-            <button class="btn btn-secondary" onclick="closeModal('aiModal')">Закрыть</button>
-        </div>
-    </div>
-</div>
-
-<script>
+    <script>
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+
+// Утилита для защиты от XSS
+function escapeHTML(str) {
+    return str.replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag]));
 }
 
 const baseVocabulary = [
@@ -461,7 +454,6 @@ const surasData = [
     { title: "10. Сура «Аль-Масад» (Пальмовые волокна, 111)", ar: "تَبَّتْ يَدَا أَبِي لَهَبٍ وَتَبَّ ۝ مَا أَغْنَىٰ عَنْهُ مَالُهُ وَمَا كَسَبَ ۝ سَيَصْلَىٰ نَارًا ذَاتَ لَهَبٍ ۝ وَامْرَأَتُهُ حَمَّالَةَ الْحَطَبِ ۝ فِي جِيدِهَا حَبْلٌ مِنْ مَسَدٍ", ru: "Да сгинут две руки Абу Ляхаба, и сам он сгинул! Не помогло ему богатство его и то, что он приобрел. Он войдет в Огонь пламенеющий, и жена его, носильщица дров, на шее у нее будет веревка из пальмовых волокон." }
 ];
 
-// Генератор сотен фраз из изученных слов и шаблонов
 const genTemplates = [
     () => {
         const nouns = [
@@ -554,224 +546,19 @@ function renderWords(list) {
     document.getElementById('wordList').innerHTML = list.map(item => `
         <div class="word-card">
             <div>
-                <div class="word-trans">${item.ru}</div>
-                <div class="word-translit">${item.tr}</div>
-                <span class="word-cat">${item.cat}</span>
-            </div>
-            <div class="arabic">${item.ar}</div>
+                <div class="word-trans">${escapeHTML(item.ru)}</div>
+
+<!-- МОДАЛЬНОЕ ОКНО: НАСТРОЙКИ GEMINI API -->
+<div id="aiModal" class="modal">
+    <div class="modal-card">
+        <h3>⚙️ Подключить ИИ-учителя (Gemini)</h3>
+        <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:10px;">
+            Если вставить бесплатный API-ключ из <b>Google AI Studio</b>, тренажер будет проверять ваши ответы как живой преподаватель и объяснять нюансы. Без ключа работает встроенный умный алгоритм.
+        </p>
+        <input type="password" id="apiKeyInput" class="answer-input" placeholder="Вставьте Gemini API Key (AIzaSy...)">
+        <div class="btn-row">
+            <button class="btn btn-primary" onclick="saveApiKey()">Сохранить ключ</button>
+            <button class="btn btn-secondary" onclick="closeModal('aiModal')">Закрыть</button>
         </div>
-    `).join('');
-}
-
-function filterWords() {
-    const q = document.getElementById('searchInput').value.toLowerCase().trim();
-    renderWords(getAllWords().filter(w => w.ru.toLowerCase().includes(q) || w.tr.toLowerCase().includes(q) || w.ar.includes(q)));
-}
-
-function renderSuras() {
-    document.getElementById('suraList').innerHTML = surasData.map(s => `
-        <div class="sura-card">
-            <div class="sura-title">${s.title}</div>
-            <div class="arabic-phrase">${s.ar}</div>
-            <div class="sura-ru">${s.ru}</div>
-        </div>
-    `).join('');
-}
-
-function switchTab(id, btn) {
-    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    document.getElementById(id).classList.add('active');
-    btn.classList.add('active');
-}
-
-function openModal(id) {
-    if (id === 'aiModal') document.getElementById('apiKeyInput').value = localStorage.getItem('geminiApiKey') || '';
-    document.getElementById(id).classList.add('open');
-}
-function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-
-function saveNewWord() {
-    const ar = document.getElementById('newAr').value.trim();
-    const tr = document.getElementById('newTr').value.trim();
-    const ru = document.getElementById('newRu').value.trim();
-    if (!ar || !ru) return;
-    customWords.unshift({ ar, tr: tr || "—", ru, keys: [ru.toLowerCase().slice(0, 4)], cat: "Мой словарь" });
-    localStorage.setItem('customArabicWords', JSON.stringify(customWords));
-    document.getElementById('newAr').value = '';
-    document.getElementById('newTr').value = '';
-    document.getElementById('newRu').value = '';
-    closeModal('addModal');
-    renderWords(getAllWords());
-}
-
-function saveApiKey() {
-    const key = document.getElementById('apiKeyInput').value.trim();
-    localStorage.setItem('geminiApiKey', key);
-    closeModal('aiModal');
-}
-
-// Умная проверка с поддержкой синонимов (массивы внутри keys = ИЛИ)
-function smartCheck(userText, keys) {
-    const clean = userText.toLowerCase().replace(/[ё]/g, 'е').replace(/[.,!?;:—\-–()«»"]/g, ' ').trim();
-    if (!clean) return 'empty';
-    let hits = 0;
-    for (const k of keys) {
-        if (Array.isArray(k)) {
-            if (k.some(syn => clean.includes(syn))) hits++;
-        } else {
-            if (clean.includes(k)) hits++;
-        }
-    }
-    return (hits / keys.length) >= 0.65 ? 'good' : 'error';
-}
-
-function hasPunctuationIssue(userText, targetRu) {
-    const userHasPunct = /[,—\-:]/.test(userText);
-    const targetHasPunct = /[,—\-:]/.test(targetRu);
-    return targetHasPunct && !userHasPunct;
-}
-
-// Разминка по 1 слову
-let curWord = null;
-let wCount = 0;
-function nextWarmup() {
-    const list = getAllWords();
-    curWord = list[Math.floor(Math.random() * list.length)];
-    document.getElementById('warmupArabic').textContent = curWord.ar;
-    document.getElementById('warmupInput').value = '';
-    const fb = document.getElementById('warmupFeedback');
-    fb.className = 'feedback';
-    fb.innerHTML = '';
-}
-function checkWarmup() {
-    const ans = document.getElementById('warmupInput').value.trim();
-    const fb = document.getElementById('warmupFeedback');
-    const st = smartCheck(ans, curWord.keys);
-    if (st === 'empty') {
-        fb.className = 'feedback show hint';
-        fb.innerHTML = `💡 Перевод: <b>${curWord.ru}</b> (${curWord.tr})`;
-        return;
-    }
-    wCount++;
-    document.getElementById('warmupCount').textContent = wCount;
-    if (st === 'good') {
-        fb.className = 'feedback show ok';
-        fb.innerHTML = `✅ <b>Верно!</b> Эталон: <b>${curWord.ru}</b> (${curWord.tr})`;
-    } else {
-        fb.className = 'feedback show warn';
-        fb.innerHTML = `❌ <b>Неточно.</b> Вы написали: <i>«${ans}»</i><br>📖 Правильно: <b>${curWord.ru}</b> (${curWord.tr})`;
-    }
-}
-
-// Генератор и сеть
-let curSent = null;
-let pCount = 0;
-
-function generateSentence() {
-    document.getElementById('practiceModeLabel').textContent = "Режим: Бесконечный генератор";
-    const tpl = genTemplates[Math.floor(Math.random() * genTemplates.length)];
-    curSent = tpl();
-    document.getElementById('practiceArabic').textContent = curSent.ar;
-    document.getElementById('practiceInput').value = '';
-    const fb = document.getElementById('practiceFeedback');
-    fb.className = 'feedback';
-    fb.innerHTML = '';
-}
-
-async function fetchQuranAyah() {
-    document.getElementById('practiceModeLabel').textContent = "🌐 Загрузка аята из сети...";
-    const fb = document.getElementById('practiceFeedback');
-    fb.className = 'feedback';
-    try {
-        // Короткие суры (с 78 по 114) для посильного перевода
-        const suraNum = Math.floor(Math.random() * (114 - 85 + 1)) + 85;
-        const res = await fetch(`https://api.alquran.cloud/v1/surah/${suraNum}/editions/quran-uthmani,ru.kuliev`);
-        const data = await res.json();
-        const arAyahs = data.data[0].ayahs;
-        const ruAyahs = data.data[1].ayahs;
-        const idx = Math.floor(Math.random() * arAyahs.length);
-        const ruText = ruAyahs[idx].text;
-        const words = ruText.toLowerCase().replace(/[.,!?;:—\-«»"]/g, '').split(/\s+/).filter(w => w.length > 3).map(w => w.slice(0, 4));
-        curSent = {
-            ar: arAyahs[idx].text,
-            ru: `${ruText} (Сура ${data.data[0].englishName}, аят ${arAyahs[idx].numberInSurah})`,
-            punct: "",
-            keys: words.length ? words : ["аллах"],
-            breakdown: []
-        };
-        document.getElementById('practiceArabic').textContent = curSent.ar;
-        document.getElementById('practiceInput').value = '';
-        document.getElementById('practiceModeLabel').textContent = `🌐 Сура ${suraNum}, аят ${arAyahs[idx].numberInSurah}`;
-    } catch (e) {
-        document.getElementById('practiceModeLabel').textContent = "Нет сети — включен локальный генератор";
-        generateSentence();
-    }
-}
-
-async function checkPractice() {
-    const ans = document.getElementById('practiceInput').value.trim();
-    const fb = document.getElementById('practiceFeedback');
-    const apiKey = localStorage.getItem('geminiApiKey');
-
-    // Если пользователь подключил свой Gemini API ключ
-    if (apiKey && ans) {
-        fb.className = 'feedback show hint';
-        fb.innerHTML = "⏳ ИИ-учитель проверяет ваш перевод...";
-        try {
-            const prompt = `Ты учитель коранического арабского языка. Ученик перевел арабскую фразу "${curSent.ar}" (эталон: "${curSent.ru}") как: "${ans}". Оцени кратко на русском: если смысл верный, похвали и мягко отметь, если не хватает запятых или дефиса. Если есть смысловая ошибка, разбери по словам.`;
-            const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-            });
-            const d = await r.json();
-            const reply = d.candidates[0].content.parts[0].text;
-            pCount++;
-            document.getElementById('practiceCount').textContent = pCount;
-            fb.className = 'feedback show ok';
-            fb.innerHTML = reply.replace(/
-/g, '<br>');
-            return;
-        } catch (err) {
-            // Если ключ не сработал, переходим к встроенной проверке
-        }
-    }
-
-    const st = smartCheck(ans, curSent.keys);
-    let bdHtml = '';
-    if (curSent.breakdown && curSent.breakdown.length) {
-        bdHtml = `<div class="breakdown-box"><b>🔍 Разбор фразы:</b>` +
-            curSent.breakdown.map(b => `<div class="breakdown-item"><div>${b.d}</div><div class="arabic-inline">${b.w}</div></div>`).join('') +
-            `</div>`;
-    }
-
-    if (st === 'empty') {
-        fb.className = 'feedback show hint';
-        fb.innerHTML = `💡 Точный перевод: <b>${curSent.ru}</b>` + bdHtml;
-        return;
-    }
-
-    pCount++;
-    document.getElementById('practiceCount').textContent = pCount;
-
-    if (st === 'good') {
-        fb.className = 'feedback show ok';
-        let msg = `✅ <b>Ответ верный в общем!</b> Ваш вариант: <i>«${ans}»</i><br>📖 Эталон: <b>${curSent.ru}</b>`;
-        if (hasPunctuationIssue(ans, curSent.ru) && curSent.punct) {
-            msg += `<div class="punct-note">✍️ <b>Подсказка по пунктуации:</b> ${curSent.punct}</div>`;
-        }
-        fb.innerHTML = msg;
-    } else {
-        fb.className = 'feedback show warn';
-        fb.innerHTML = `❌ <b>Давайте разберем ошибку!</b> Ваш вариант: <i>«${ans}»</i><br>📖 Точный перевод: <b>${curSent.ru}</b>` + bdHtml;
-    }
-}
-
-renderWords(getAllWords());
-renderSuras();
-nextWarmup();
-generateSentence();
-</script>
-</body>
-</html>
+    </div>
+</div>
