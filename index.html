@@ -121,6 +121,23 @@
             cursor: pointer;
             white-space: nowrap;
         }
+.io-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+.io-btn {
+    flex: 1;
+    padding: 9px 10px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;
+}
+.io-btn:active { background: #e2e8f0; }
 
         .word-card {
             background: var(--card);
@@ -275,6 +292,12 @@
             <input type="text" id="searchInput" class="search-input" placeholder="🔍 Поиск слова..." oninput="filterWords()">
             <button class="add-word-btn" onclick="openModal('addModal')">+ Слово</button>
         </div>
+<div class="io-row">
+    <button class="io-btn" onclick="exportWords()">📤 Экспорт</button>
+    <button class="io-btn" onclick="document.getElementById('importFile').click()">📥 Импорт</button>
+    <input type="file" id="importFile" accept="application/json" style="display:none" onchange="importWords(event)">
+</div>
+
         <div id="wordList"></div>
     </div>
 
@@ -634,6 +657,53 @@ function saveNewWord() {
     closeModal('addModal');
     renderWords(getAllWords());
 }
+function exportWords() {
+    const data = JSON.stringify(customWords, null, 2);
+    const blob = new Blob([data], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'arabic-words-' + new Date().toISOString().slice(0,10) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+function importWords(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        try {
+            const imported = JSON.parse(e.target.result);
+            if (!Array.isArray(imported)) throw new Error('Not an array');
+            const existing = new Set(getAllWords().map(w => w.ar + '|' + w.ru));
+            let added = 0;
+            imported.forEach(w => {
+                if (w && w.ar && w.ru && !existing.has(w.ar + '|' + w.ru)) {
+                    customWords.unshift({
+                        ar: w.ar,
+                        tr: w.tr || '—',
+                        ru: w.ru,
+                        keys: w.keys || [w.ru.toLowerCase().slice(0, 4)],
+                        cat: w.cat || 'Импорт'
+                    });
+                    existing.add(w.ar + '|' + w.ru);
+                    added++;
+                }
+            });
+            localStorage.setItem('customArabicWords', JSON.stringify(customWords));
+            renderWords(getAllWords());
+            alert('Импортировано новых слов: ' + added);
+        } catch (err) {
+            alert('Ошибка импорта: файл повреждён или не является JSON-словарём.');
+        }
+        event.target.value = '';
+    };
+    reader.readAsText(file);
+}
+
 
 function saveApiKey() {
     const key = document.getElementById('apiKeyInput').value.trim();
