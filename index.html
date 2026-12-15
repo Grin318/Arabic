@@ -842,7 +842,9 @@ function smartCheck(userText, keys) {
             if (clean.includes(key)) hits++;
         }
     }
-    return (hits / keys.length) >= 0.65 ? 'good' : 'error';
+    const threshold = keys.length <= 2 ? 0.5 : 0.65;
+return (hits / keys.length) >= threshold ? 'good' : 'error';
+
 }
 
 
