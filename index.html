@@ -63,15 +63,17 @@
             border: 1px solid var(--border);
         }
         .tab-btn {
-            min-height: 44px;
-            padding: 12px 4px;
-            border: none;
-            background: transparent;
-            border-radius: 8px;
-            font-size: 0.82rem;
-            font-weight: 600;
-            color: var(--text-muted);
-            cursor: pointer;
+    min-height: 44px;
+    padding: 10px 2px;
+    border: none;
+    background: transparent;
+    border-radius: 8px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    white-space: nowrap;
+}
         }
         .tab-btn.active { background: var(--primary); color: white; }
         .section { display: none; }
@@ -833,14 +835,16 @@ function smartCheck(userText, keys) {
     if (!clean) return 'empty';
     let hits = 0;
     for (const k of keys) {
+        const key = (typeof k === 'string' ? k : '').toLowerCase().replace(/[ё]/g, 'е');
         if (Array.isArray(k)) {
-            if (k.some(syn => clean.includes(syn))) hits++;
+            if (k.some(syn => clean.includes(String(syn).toLowerCase().replace(/[ё]/g, 'е')))) hits++;
         } else {
-            if (clean.includes(k)) hits++;
+            if (clean.includes(key)) hits++;
         }
     }
     return (hits / keys.length) >= 0.65 ? 'good' : 'error';
 }
+
 
 function hasPunctuationIssue(userText, targetRu) {
     const userHasPunct = /[,—\-:]/.test(userText);
@@ -851,7 +855,9 @@ function hasPunctuationIssue(userText, targetRu) {
 // Разминка по 1 слову
 let curWord = null;
 let wCount = 0;
+let warmupAnswered = false;
 function nextWarmup() {
+    warmupAnswered = false;
     const list = getAllWords();
     curWord = list[Math.floor(Math.random() * list.length)];
     document.getElementById('warmupArabic').textContent = curWord.ar;
@@ -860,7 +866,9 @@ function nextWarmup() {
     fb.className = 'feedback';
     fb.innerHTML = '';
 }
+
 function checkWarmup() {
+if (warmupAnswered) return;
     const ans = document.getElementById('warmupInput').value.trim();
     const fb = document.getElementById('warmupFeedback');
     const st = smartCheck(ans, curWord.keys);
@@ -869,6 +877,7 @@ function checkWarmup() {
         fb.innerHTML = `💡 Перевод: <b>${curWord.ru}</b> (${curWord.tr})`;
         return;
     }
+warmupAnswered = true;
     wCount++;
     document.getElementById('warmupCount').textContent = wCount;
     if (st === 'good') {
