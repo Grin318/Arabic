@@ -916,7 +916,7 @@ function setWarmupMode(mode) {
     document.getElementById('modeChoices').classList.toggle('active', mode === 'choices');
     document.getElementById('warmupInputWrap').style.display = mode === 'input' ? '' : 'none';
     document.getElementById('warmupChoicesWrap').style.display = mode === 'choices' ? '' : 'none';
-    nextWarmup();
+    if (mode === 'choices') renderWarmupChoices();
 }
 
 function renderWarmupChoices() {
@@ -1220,10 +1220,10 @@ function resetCourse() {
 
 renderWords(getAllWords());
 renderSuras();
-nextWarmup();
 generateSentence();
 renderCourse();
 setWarmupMode(warmupMode);
+nextWarmup();
 </script>
 </body>
 </html>
