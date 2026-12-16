@@ -919,29 +919,32 @@ function setWarmupMode(mode) {
     if (mode === 'choices') renderWarmupChoices();
 }
 
+let warmupOptions = [];
+
 function renderWarmupChoices() {
     const wrap = document.getElementById('warmupChoices');
     if (!wrap || !curWord) return;
     const all = getAllWords().filter(w => w.ru !== curWord.ru);
     const shuffled = all.sort(() => Math.random() - 0.5).slice(0, 3);
-    const options = [curWord, ...shuffled].sort(() => Math.random() - 0.5);
-    wrap.innerHTML = options.map(w =>
-        `<button class="choice-btn" onclick="checkChoice(this, ${JSON.stringify(w.ru)})">${w.ru}</button>`
+    warmupOptions = [curWord, ...shuffled].sort(() => Math.random() - 0.5);
+    wrap.innerHTML = warmupOptions.map((w, idx) =>
+        `<button class="choice-btn" onclick="checkChoice(this, ${idx})">${w.ru}</button>`
     ).join('');
 }
 
-
-function checkChoice(btn, chosen) {
+function checkChoice(btn, idx) {
     if (warmupAnswered) return;
     warmupAnswered = true;
+    const chosen = warmupOptions[idx].ru;
     const isCorrect = chosen === curWord.ru;
     document.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
     btn.classList.add(isCorrect ? 'correct' : 'wrong');
     if (!isCorrect) {
-        document.querySelectorAll('.choice-btn').forEach(b => {
-            if (b.textContent === curWord.ru) b.classList.add('correct');
-        });
-    }
+    document.querySelectorAll('.choice-btn').forEach(b => {
+        if (b.textContent === curWord.ru) b.classList.add('correct');
+    });
+}
+
     wCount++;
     document.getElementById('warmupCount').textContent = wCount;
     const fb = document.getElementById('warmupFeedback');
