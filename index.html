@@ -203,6 +203,43 @@
         }
         .btn-primary { background: var(--primary); color: white; }
         .btn-secondary { background: #e2e8f0; color: var(--text); }
+.mode-switch {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+.mode-btn {
+    flex: 1;
+    padding: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+.mode-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+.choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+.choice-btn {
+    padding: 12px 8px;
+    border: 2px solid var(--border);
+    background: var(--card);
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--text);
+    text-align: center;
+}
+.choice-btn.correct { background: #dcfce7; border-color: #16a34a; color: #166534; }
+.choice-btn.wrong { background: #fef2f2; border-color: #dc2626; color: #991b1b; }
+
         .btn-net { background: #0284c7; color: white; margin-top: 8px; }
 
         .feedback {
@@ -363,12 +400,24 @@
                 <div id="warmupArabic" class="arabic">اَللَّهُ</div>
 <button class="speak-btn" onclick="speakCurrentWord()" aria-label="Прослушать слово">🔊 Прослушать</button>
             </div>
-            <input type="text" id="warmupInput" class="answer-input" placeholder="Ваш перевод..." onkeydown="if(event.key==='Enter') checkWarmup()">
-            <div class="btn-row">
-                <button class="btn btn-primary" onclick="checkWarmup()">Проверить</button>
-                <button class="btn btn-secondary" onclick="nextWarmup()">Дальше ➡️</button>
-            </div>
-            <div id="warmupFeedback" class="feedback"></div>
+            <div class="mode-switch">
+    <button class="mode-btn active" id="modeInput" onclick="setWarmupMode('input')">⌨️ Ввод</button>
+    <button class="mode-btn" id="modeChoices" onclick="setWarmupMode('choices')">🎯 Варианты</button>
+</div>
+<div id="warmupInputWrap">
+    <input type="text" id="warmupInput" class="answer-input" placeholder="Ваш перевод..." onkeydown="if(event.key==='Enter') checkWarmup()">
+    <div class="btn-row">
+        <button class="btn btn-primary" onclick="checkWarmup()">Проверить</button>
+        <button class="btn btn-secondary" onclick="nextWarmup()">Дальше ➡️</button>
+    </div>
+</div>
+<div id="warmupChoicesWrap" style="display:none">
+    <div id="warmupChoices" class="choices"></div>
+    <div class="btn-row">
+        <button class="btn btn-secondary" onclick="nextWarmup()">Дальше ➡️</button>
+    </div>
+</div>
+<div id="warmupFeedback" class="feedback"></div>
         </div>
     </div>
 
@@ -858,8 +907,57 @@ function hasPunctuationIssue(userText, targetRu) {
 let curWord = null;
 let wCount = 0;
 let warmupAnswered = false;
+let warmupMode = localStorage.getItem('warmupMode') || 'input';
+
+function setWarmupMode(mode) {
+    warmupMode = mode;
+    localStorage.setItem('warmupMode', mode);
+    document.getElementById('modeInput').classList.toggle('active', mode === 'input');
+    document.getElementById('modeChoices').classList.toggle('active', mode === 'choices');
+    document.getElementById('warmupInputWrap').style.display = mode === 'input' ? '' : 'none';
+    document.getElementById('warmupChoicesWrap').style.display = mode === 'choices' ? '' : 'none';
+    nextWarmup();
+}
+
+function renderWarmupChoices() {
+    const wrap = document.getElementById('warmupChoices');
+    if (!wrap || !curWord) return;
+    const all = getAllWords().filter(w => w.ru !== curWord.ru);
+    const shuffled = all.sort(() => Math.random() - 0.5).slice(0, 3);
+    const options = [curWord, ...shuffled].sort(() => Math.random() - 0.5);
+    wrap.innerHTML = options.map(w =>
+        `<button class="choice-btn" onclick="checkChoice(this, '${w.ru.replace(/'/g, "\\'")}')">${w.ru}</button>`
+    ).join('');
+}
+
+function checkChoice(btn, chosen) {
+    if (warmupAnswered) return;
+    warmupAnswered = true;
+    const isCorrect = chosen === curWord.ru;
+    document.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+    btn.classList.add(isCorrect ? 'correct' : 'wrong');
+    if (!isCorrect) {
+        document.querySelectorAll('.choice-btn').forEach(b => {
+            if (b.textContent === curWord.ru) b.classList.add('correct');
+        });
+    }
+    wCount++;
+    document.getElementById('warmupCount').textContent = wCount;
+    const fb = document.getElementById('warmupFeedback');
+    fb.className = 'feedback show ' + (isCorrect ? 'ok' : 'warn');
+    fb.innerHTML = isCorrect
+        ? `✅ <b>Верно!</b> ${curWord.ru} (${curWord.tr})`
+        : `❌ <b>Неверно.</b> Правильно: <b>${curWord.ru}</b> (${curWord.tr})`;
+}
+
 function nextWarmup() {
     warmupAnswered = false;
+if (warmupMode === 'choices') renderWarmupChoices();
+else {
+    const cw = document.getElementById('warmupChoices');
+    if (cw) cw.innerHTML = '';
+}
+
     const list = getAllWords();
     curWord = list[Math.floor(Math.random() * list.length)];
     document.getElementById('warmupArabic').textContent = curWord.ar;
@@ -1125,6 +1223,7 @@ renderSuras();
 nextWarmup();
 generateSentence();
 renderCourse();
+setWarmupMode(warmupMode);
 </script>
 </body>
 </html>
