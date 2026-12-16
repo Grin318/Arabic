@@ -926,9 +926,10 @@ function renderWarmupChoices() {
     const shuffled = all.sort(() => Math.random() - 0.5).slice(0, 3);
     const options = [curWord, ...shuffled].sort(() => Math.random() - 0.5);
     wrap.innerHTML = options.map(w =>
-        `<button class="choice-btn" onclick="checkChoice(this, '${w.ru.replace(/'/g, "\\'")}')">${w.ru}</button>`
+        `<button class="choice-btn" onclick="checkChoice(this, ${JSON.stringify(w.ru)})">${w.ru}</button>`
     ).join('');
 }
+
 
 function checkChoice(btn, chosen) {
     if (warmupAnswered) return;
@@ -952,12 +953,6 @@ function checkChoice(btn, chosen) {
 
 function nextWarmup() {
     warmupAnswered = false;
-if (warmupMode === 'choices') renderWarmupChoices();
-else {
-    const cw = document.getElementById('warmupChoices');
-    if (cw) cw.innerHTML = '';
-}
-
     const list = getAllWords();
     curWord = list[Math.floor(Math.random() * list.length)];
     document.getElementById('warmupArabic').textContent = curWord.ar;
@@ -965,7 +960,13 @@ else {
     const fb = document.getElementById('warmupFeedback');
     fb.className = 'feedback';
     fb.innerHTML = '';
+    if (warmupMode === 'choices') renderWarmupChoices();
+    else {
+        const cw = document.getElementById('warmupChoices');
+        if (cw) cw.innerHTML = '';
+    }
 }
+
 
 function checkWarmup() {
 if (warmupAnswered) return;
