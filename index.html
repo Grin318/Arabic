@@ -473,14 +473,14 @@
     </div>
 </div>
 
-<!-- МОДАЛЬНОЕ ОКНО: НАСТРОЙКИ GEMINI API -->
+<!-- МОДАЛЬНОЕ ОКНО: НАСТРОЙКИ DeepSeek API -->
 <div id="aiModal" class="modal">
     <div class="modal-card">
         <h3>⚙️ Подключить ИИ-учителя (Gemini)</h3>
         <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:10px;">
-            Если вставить бесплатный API-ключ из <b>Google AI Studio</b>, тренажер будет проверять ваши ответы как живой преподаватель и объяснять нюансы. Без ключа работает встроенный умный алгоритм.
-        </p>
-        <input type="password" id="apiKeyInput" class="answer-input" placeholder="Вставьте Gemini API Key (AIzaSy...)">
+    Вставьте бесплатный API-ключ из <b>platform.deepseek.com</b> (работает из РФ без VPN). Тренажёр будет проверять переводы как живой преподаватель. Без ключа работает встроенный умный алгоритм.
+</p>
+        <input type="password" id="apiKeyInput" class="answer-input" placeholder="Вставьте DeepSeek API Key (sk-...)">
         <div class="btn-row">
             <button class="btn btn-primary" onclick="saveApiKey()">Сохранить ключ</button>
             <button class="btn btn-secondary" onclick="closeModal('aiModal')">Закрыть</button>
