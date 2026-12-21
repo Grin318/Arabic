@@ -473,21 +473,20 @@
     </div>
 </div>
 
-<!-- МОДАЛЬНОЕ ОКНО: НАСТРОЙКИ DEEPSEEK API -->
+<!-- МОДАЛЬНОЕ ОКНО: НАСТРОЙКИ GEMINI API -->
 <div id="aiModal" class="modal">
     <div class="modal-card">
-        <h3>⚙️ Подключить ИИ-учителя (DeepSeek)</h3>
+        <h3>⚙️ Подключить ИИ-учителя (Gemini)</h3>
         <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:10px;">
-            Вставьте бесплатный API-ключ из <b>platform.deepseek.com</b> (работает из РФ без VPN). Тренажёр будет проверять переводы как живой преподаватель. Без ключа работает встроенный умный алгоритм.
+            Если вставить бесплатный API-ключ из <b>Google AI Studio</b>, тренажер будет проверять ваши ответы как живой преподаватель и объяснять нюансы. Без ключа работает встроенный умный алгоритм.
         </p>
-        <input type="password" id="apiKeyInput" class="answer-input" placeholder="Вставьте DeepSeek API Key (sk-...)">
+        <input type="password" id="apiKeyInput" class="answer-input" placeholder="Вставьте Gemini API Key (AIzaSy...)">
         <div class="btn-row">
             <button class="btn btn-primary" onclick="saveApiKey()">Сохранить ключ</button>
             <button class="btn btn-secondary" onclick="closeModal('aiModal')">Закрыть</button>
         </div>
     </div>
 </div>
-
 
 <script>
 if ('serviceWorker' in navigator) {
@@ -795,8 +794,8 @@ function switchTab(id, btn) {
     btn.classList.add('active');
 }
 
-function openModal(id) {if (id === 'aiModal') document.getElementById('apiKeyInput').value = localStorage.getItem('deepseekApiKey') || '';
-
+function openModal(id) {
+    if (id === 'aiModal') document.getElementById('apiKeyInput').value = localStorage.getItem('geminiApiKey') || '';
     document.getElementById(id).classList.add('open');
 }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
@@ -875,10 +874,9 @@ function importWords(event) {
 
 function saveApiKey() {
     const key = document.getElementById('apiKeyInput').value.trim();
-    localStorage.setItem('deepseekApiKey', key);
+    localStorage.setItem('geminiApiKey', key);
     closeModal('aiModal');
 }
-
 
 // Умная проверка с поддержкой синонимов (массивы внутри keys = ИЛИ)
 function smartCheck(userText, keys) {
@@ -1044,28 +1042,22 @@ async function fetchQuranAyah() {
 async function checkPractice() {
     const ans = document.getElementById('practiceInput').value.trim();
     const fb = document.getElementById('practiceFeedback');
-    const apiKey = localStorage.getItem('deepseekApiKey');
+    const apiKey = localStorage.getItem('geminiApiKey');
 
+    // Если пользователь подключил свой Gemini API ключ
     if (apiKey && ans) {
         fb.className = 'feedback show hint';
         fb.innerHTML = "⏳ ИИ-учитель проверяет ваш перевод...";
         try {
             const prompt = `Ты учитель коранического арабского языка. Ученик перевел арабскую фразу "${curSent.ar}" (эталон: "${curSent.ru}") как: "${ans}". Оцени кратко на русском: если смысл верный, похвали и мягко отметь, если не хватает запятых или дефиса. Если есть смысловая ошибка, разбери по словам.`;
-            const r = await fetch('https://api.deepseek.com/chat/completions', {
+            const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': 'Bearer ' + apiKey
-                },
-                body: JSON.stringify({
-                    model: 'deepseek-chat',
-                    messages: [{ role: 'user', content: prompt }],
-                    temperature: 0.7
-                })
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
             });
             const d = await r.json();
-            const reply = d?.choices?.[0]?.message?.content;
-            if (!reply) throw new Error('Empty DeepSeek response');
+            const reply = d?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!reply) throw new Error('Empty Gemini response');
             pCount++;
             document.getElementById('practiceCount').textContent = pCount;
             fb.className = 'feedback show ok';
@@ -1075,38 +1067,6 @@ async function checkPractice() {
             // Если ключ не сработал, переходим к встроенной проверке
         }
     }
-
-    const st = smartCheck(ans, curSent.keys);
-    let bdHtml = '';
-    if (curSent.breakdown && curSent.breakdown.length) {
-        bdHtml = `<div class="breakdown-box"><b>🔍 Разбор фразы:</b>` +
-            curSent.breakdown.map(b => `<div class="breakdown-item"><div>${b.d}</div><div class="arabic-inline">${b.w}</div></div>`).join('') +
-            `</div>`;
-    }
-
-    if (st === 'empty') {
-        fb.className = 'feedback show hint';
-        fb.innerHTML = `💡 Точный перевод: <b>${curSent.ru}</b>` + bdHtml;
-        return;
-    }
-
-    pCount++;
-    document.getElementById('practiceCount').textContent = pCount;
-
-    if (st === 'good') {
-        fb.className = 'feedback show ok';
-        let msg = `✅ <b>Ответ верный в общем!</b> Ваш вариант: <i>«${ans}»</i><br>📖 Эталон: <b>${curSent.ru}</b>`;
-        if (hasPunctuationIssue(ans, curSent.ru) && curSent.punct) {
-            msg += `<div class="punct-note">✍️ <b>Подсказка по пунктуации:</b> ${curSent.punct}</div>`;
-        }
-        fb.innerHTML = msg;
-    } else {
-        fb.className = 'feedback show warn';
-        fb.innerHTML = `❌ <b>Давайте разберем ошибку!</b> Ваш вариант: <i>«${ans}»</i><br>📖 Точный перевод: <b>${curSent.ru}</b>` + bdHtml;
-    }
-}
-
-
 
     const st = smartCheck(ans, curSent.keys);
     let bdHtml = '';
