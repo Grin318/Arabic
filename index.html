@@ -1130,7 +1130,9 @@ function speakArabic(text) {
 function speakCurrentWord() { if (curWord && curWord.ar) speakArabic(curWord.ar); }
 function speakCurrentSentence() { if (curSent && curSent.ar) speakArabic(curSent.ar); }
 // ===== КОНЕЦ МОДУЛЯ 1 =====
-// ===== КУРС: ЛОГИКА =====
+// ===== КУРС: ЛОГИКА (НОВАЯ) =====
+let courseSession = null;
+
 function isLevelDone(id) {
     return !!courseProgress[id];
 }
@@ -1138,6 +1140,13 @@ function isLevelDone(id) {
 function isLevelUnlocked(id) {
     if (id === 1) return true;
     return isLevelDone(id - 1);
+}
+
+function getWordsForLevel(lvl) {
+    const all = getAllWords();
+    if (!lvl.words || !lvl.words.length) return all.slice(0, 10);
+    const pool = all.filter(w => lvl.words.some(k => (w.ru || '').toLowerCase().includes(k)));
+    return pool.length ? pool : all.slice(0, 10);
 }
 
 function renderCourse() {
@@ -1158,9 +1167,8 @@ function renderCourse() {
                 </div>
                 <div class="course-desc">${lvl.desc}</div>
                 <div class="course-actions">
-                    <button class="course-btn" ${unlocked ? '' : 'disabled'} onclick="startLevelWords(${lvl.id})">🧠 Слова уровня</button>
+                    <button class="course-btn" ${unlocked ? '' : 'disabled'} onclick="startLevel(${lvl.id})">▶ Начать уровень</button>
                     <button class="course-btn secondary" ${unlocked ? '' : 'disabled'} onclick="startLevelSuras(${lvl.id})">🕌 Суры уровня</button>
-                    ${done ? '' : `<button class="course-btn secondary" ${unlocked ? '' : 'disabled'} onclick="completeLevel(${lvl.id})">✔ Отметить пройденным</button>`}
                 </div>
             </div>
         `;
@@ -1169,23 +1177,99 @@ function renderCourse() {
     if (doneEl) doneEl.textContent = doneCount;
 }
 
-function completeLevel(id) {
-    courseProgress[id] = true;
-    saveCourseProgress(courseProgress);
-    renderCourse();
-}
-
-function startLevelWords(id) {
+function startLevel(id) {
     const lvl = COURSE_LEVELS.find(l => l.id === id);
     if (!lvl) return;
-    switchTab('warmup', document.querySelectorAll('.tab-btn')[1]);
-    const pool = getAllWords().filter(w => lvl.words.some(k => (w.ru || '').toLowerCase().includes(k)));
-    if (pool.length) {
-        curWord = pool[Math.floor(Math.random() * pool.length)];
-        document.getElementById('warmupArabic').textContent = curWord.ar;
-        document.getElementById('warmupInput').value = '';
-        document.getElementById('warmupFeedback').className = 'feedback';
+    const words = getWordsForLevel(lvl);
+    courseSession = { levelId: id, queue: words, idx: 0, correct: 0, total: 0, phase: 'learn' };
+    renderCourseSession();
+}
+function renderCourseSession() {
+    const list = document.getElementById('courseList');
+    if (!list || !courseSession) return;
+    const s = courseSession;
+    if (s.idx >= s.queue.length) {
+        if (s.phase === 'learn') {
+            s.phase = 'test';
+            s.idx = 0;
+            s.correct = 0;
+            s.total = 0;
+            s.queue = s.queue.slice().sort(() => Math.random() - 0.5);
+            renderCourseSession();
+            return;
+        } else {
+            const pct = s.total ? Math.round((s.correct / s.total) * 100) : 0;
+            const passed = pct >= 70;
+            if (passed) courseProgress[s.levelId] = true;
+            saveCourseProgress(courseProgress);
+            list.innerHTML = `
+                <div class="course-level">
+                    <div class="course-head">
+                        <div class="course-title">Результат уровня ${s.levelId}</div>
+                        <div class="course-status ${passed ? 'done' : 'open'}">${passed ? '✅ Пройден' : '❌ Не пройден'}</div>
+                    </div>
+                    <div class="course-desc">Верно: ${s.correct} из ${s.total} (${pct}%). ${passed ? 'Уровень засчитан.' : 'Нужно не менее 70%. Повторите уровень.'}</div>
+                    <div class="course-actions">
+                        <button class="course-btn" onclick="renderCourse()">← К списку уровней</button>
+                        ${passed ? '' : `<button class="course-btn secondary" onclick="startLevel(${s.levelId})">🔁 Повторить</button>`}
+                    </div>
+                </div>
+            `;
+            courseSession = null;
+            return;
+        }
     }
+
+    const w = s.queue[s.idx];
+    const isTest = s.phase === 'test';
+    const all = getAllWords().filter(x => x.ru !== w.ru).sort(() => Math.random() - 0.5).slice(0, 3);
+    const options = [w, ...all].sort(() => Math.random() - 0.5);
+    const optsHtml = options.map(o =>
+        `<button class="choice-btn" onclick="courseAnswer(this, ${JSON.stringify(o.ru)})">${o.ru}</button>`
+    ).join('');
+
+    list.innerHTML = `
+        <div class="course-level">
+            <div class="course-head">
+                <div class="course-title">${isTest ? '🧪 Тест' : '📖 Изучение'} · слово ${s.idx + 1}/${s.queue.length}</div>
+                <div class="course-status open">Уровень ${s.levelId}</div>
+            </div>
+            <div class="pane-top">
+                <div class="arabic">${w.ar}</div>
+                <button class="speak-btn" onclick="speakArabic(${JSON.stringify(w.ar)})">🔊</button>
+            </div>
+            <div class="choices">${optsHtml}</div>
+            <div id="courseFeedback" class="feedback"></div>
+            <div class="course-actions">
+                <button class="course-btn secondary" onclick="renderCourse()">← К уровням</button>
+            </div>
+        </div>
+    `;
+}
+
+function courseAnswer(btn, chosen) {
+    if (!courseSession) return;
+    const s = courseSession;
+    const w = s.queue[s.idx];
+    const correct = chosen === w.ru;
+    if (correct) s.correct++;
+    s.total++;
+    document.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+    btn.classList.add(correct ? 'correct' : 'wrong');
+    if (!correct) {
+        document.querySelectorAll('.choice-btn').forEach(b => {
+            if (b.textContent === w.ru) b.classList.add('correct');
+        });
+    }
+    const fb = document.getElementById('courseFeedback');
+    if (fb) {
+        fb.className = 'feedback show ' + (correct ? 'ok' : 'warn');
+        fb.innerHTML = correct ? `✅ Верно!` : `❌ Правильно: <b>${w.ru}</b>`;
+    }
+    setTimeout(() => {
+        s.idx++;
+        renderCourseSession();
+    }, 900);
 }
 
 function startLevelSuras(id) {
@@ -1219,8 +1303,7 @@ function resetCourse() {
     saveCourseProgress(courseProgress);
     renderCourse();
 }
-// ===== КОНЕЦ ЛОГИКИ КУРСА =====
-
+// ===== КОНЕЦ ЛОГИКИ КУРСА =====    
 renderWords(getAllWords());
 renderSuras();
 generateSentence();
